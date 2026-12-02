@@ -635,6 +635,14 @@ footer .ic-linha svg{flex:none;width:17px;height:17px;margin-top:4px;color:var(-
 
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv,.hero .entra{opacity:1;transform:none}html{scroll-behavior:auto}}
 
+/* ===== Mapa fixo: não se clica nos lugares; um toque abre o Google Maps (v=26) ===== */
+.mapa-fixo{position:relative;border-radius:var(--raio);overflow:hidden}
+.mapa-fixo .mapa{display:block;pointer-events:none}
+.mapa-abrir{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:flex-end;padding:12px;text-decoration:none}
+.mapa-abrir span{background:var(--navy-950);color:#fff;font-family:var(--titulo);font-weight:700;letter-spacing:.06em;text-transform:uppercase;font-size:.95rem;padding:9px 14px;border-radius:3px;box-shadow:0 4px 14px rgba(0,0,0,.25)}
+.mapa-abrir:hover span,.mapa-abrir:focus-visible span{background:var(--vermelho)}
+.mapa-abrir:focus-visible{outline:3px solid var(--amarelo);outline-offset:-3px}
+
 /* ===== Página "presa" na largura do ecrã (v=25) =====
    No telemóvel, elementos fora do ecrã (animações e a mira do topo) deixavam
    arrastar a página para o lado e aparecia uma faixa branca à direita. */

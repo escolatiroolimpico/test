@@ -418,7 +418,8 @@ function aplicarCookies() {
   const ok = lerEscolha() === "todos";
   document.querySelectorAll("[data-mapa]").forEach(box => {
     if (ok && !box.querySelector("iframe")) {
-      box.innerHTML = `<iframe class="mapa" loading="lazy" title="Mapa da EFTO" src="${box.dataset.mapa}"></iframe>`;
+      // mapa fixo: um toque abre o Google Maps com a morada (não muda o marcador)
+      box.innerHTML = `<div class="mapa-fixo"><iframe class="mapa" loading="lazy" title="Mapa da EFTO" src="${box.dataset.mapa}" tabindex="-1"></iframe><a class="mapa-abrir" href="${MAPS}" target="_blank" rel="noopener" aria-label="Abrir a morada da EFTO no Google Maps"><span>Abrir no Google Maps ↗</span></a></div>`;
     } else if (!ok) {
       box.innerHTML = `<div class="mapa-bloq"><p>O mapa do Google usa cookies de terceiros.</p><button type="button" class="btn btn-sec" data-aceitar-mapa>Aceitar e mostrar mapa</button></div>`;
     }
