@@ -12,7 +12,7 @@ Depois, no browser, carrega em **Ctrl+F5** para ver a foto nova.
 | Ficheiro | Onde aparece |
 |---|---|
 | `topo-fundo.webp` | Fundo escuro do topo (por trás do "Precisão começa aqui") |
-| `topo-foto.webp` | Foto ao lado do título, no topo |
+| _(sem foto)_ | O topo da página inicial ficou sem foto ao lado do título (10/12/2026), para ficar mais limpo |
 | `escola-mosaico-1-grande.webp` | Secção "A Escola": foto alta da esquerda |
 | `escola-mosaico-2.webp` | Secção "A Escola": foto pequena de cima |
 | `escola-mosaico-3.webp` | Secção "A Escola": foto pequena de baixo |
@@ -66,7 +66,6 @@ Cada artigo tem **uma** foto de capa, usada em todo o lado onde esse artigo apar
 | Ficheiro | Onde aparece |
 |---|---|
 | `topo-fundo.webp` | Fundo do topo da página Notícias |
-| `artigo-respiracao.webp` | Capa do artigo "Respiração e disparo" (Notícias, Início e topo do artigo) |
 | `artigo-respiracao-foto-meio.webp` | Foto no meio do texto do artigo "Respiração e disparo" |
 | `artigo-resultados.webp` | Capa do artigo "Resultados da jornada do Troféu BIG" |
 | `artigo-sports-club-madeira.webp` | Capa do artigo "Sports Club da Madeira em visita à EFTO" (Notícias, Início e topo do artigo) |
@@ -108,3 +107,9 @@ Usa um vídeo curto (10–20 segundos), sem som e com menos de 5 MB, para não d
 
 ## sem-uso/
 Fotos que não estão em nenhum sítio do site (`carabina.webp`, `inaug-medalhas.webp`). Podes reaproveitá-las ou apagá-las.
+
+> **10/12/2026:** o atirador de fato verde/cinzento com a mão levantada foi retirado de todas as fotos do site
+> (passo "Formação contínua" no Início e em Horários, foto alta de A Escola, Galeria 02, topo do Início).
+> Fotos novas: DSC07656, DSC07702 e DSC07737 da pasta `IMAGENS ESCOLA\DOMINGO 07.06\1 .Selecionadas\mais fotos`.
+> As antigas estão em `Desktop\IA\EFTO-Fotos-originais\retiradas-do-site-fato-verde\2026-12-10`.
+> Fotos carregadas pelo painel (/admin) ficam em `imagens/painel/`.
