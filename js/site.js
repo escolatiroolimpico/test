@@ -14,6 +14,7 @@ const MENU = [
   ["aulas.html",     "Horários & Preçário"],
   ["equipa.html",    "Equipa"],
   ["eventos.html",   "Eventos"],
+  ["resultados.html","Resultados"],
   ["noticias.html",  NOME_NOTICIAS],
   ["galeria.html",   "Galeria"],
   ["contactos.html", "Contactos"],
