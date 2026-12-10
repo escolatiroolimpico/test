@@ -89,5 +89,6 @@ Funcionam da mesma maneira: abra a secção, mude o que quiser, carregue em **Gu
 - O domínio está **verificado** no GitHub (registo TXT `_github-pages-challenge-escolatiroolimpico`).
   Não apague esse registo: impede que outra pessoa use o domínio no GitHub.
 - **Token:** o navegador guarda o token por endereço. No endereço novo do painel tem de o colar outra vez (uma vez só).
-- **Formulário de contactos (FormSubmit):** no 1.º pedido feito em escolatiroolimpico.pt chega à caixa da escola
-  um email "Activate FormSubmit". Carregue em ativar — sem isso os pedidos do domínio novo não chegam.
+- **Formulário de contactos (Web3Forms):** os pedidos chegam ao email da escola através do Web3Forms
+  (web3forms.com), sem ativação. A chave está em `js/site.js` (WEB3FORMS_CHAVE). Para mudar o email de destino
+  ou ver os pedidos, entre em web3forms.com com o email da escola.

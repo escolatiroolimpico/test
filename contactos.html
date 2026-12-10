@@ -3,14 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://formsubmit.co; frame-src https://maps.google.com https://www.google.com; form-action 'self' https://formsubmit.co; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com; frame-src https://maps.google.com https://www.google.com; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0a1124">
 <title>Contactos · EFTO | Tiro Olímpico em Almada</title>
 <meta name="description" content="Contacte a Escola de Formação de Tiro Olímpico em Almada e marque a sua aula experimental. Telefone 937 693 022.">
 <link rel="icon" href="imagens/logos/logo.webp">
 <link rel="stylesheet" href="fontes/fontes.css">
-<link rel="stylesheet" href="css/estilo.css?v=31">
+<link rel="stylesheet" href="css/estilo.css?v=32">
 </head>
 <body data-sem-cta>
 
@@ -57,7 +57,8 @@
         <p class="nota">Entraremos em contacto para marcar a sua aula experimental conforme a disponibilidade.</p>
       </fieldset>
       <label><span class="rotulo-msg">Mensagem</span><textarea name="msg" rows="4" placeholder="Idade, experiência anterior, dúvidas…"></textarea></label>
-      <input type="text" name="_honey" tabindex="-1" autocomplete="off" style="position:absolute;left:-9999px" aria-hidden="true">
+      <!-- Armadilha anti-spam: invisível para pessoas; se um robô a marcar, o pedido é ignorado -->
+      <label class="armadilha" aria-hidden="true">Não preencher <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label>
       <label class="consent"><input type="checkbox" name="consent" required> <span>Aceito que a EFTO use estes dados para me contactar, de acordo com a <a href="privacidade.html">Política de Privacidade</a>. <span class="obrig">*</span></span></label>
       <button class="btn btn-pri" type="submit">Enviar pedido <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
       <p class="falta-preencher" id="faltaPreencher">Preencha os campos obrigatórios (<span class="obrig">*</span>) para enviar o pedido.</p>
@@ -66,6 +67,6 @@
   </div>
 </section>
 
-<script src="js/site.js?v=20"></script>
+<script src="js/site.js?v=21"></script>
 </body>
 </html>

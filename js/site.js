@@ -95,7 +95,7 @@ ${semCta ? "" : `<section class="cta"><div class="wrap"><h2>Pronto para o<br>pri
         <li class="ic-linha">${ic('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>')}<a href="${MAPS}" target="_blank" rel="noopener">${MORADA}</a></li>
       </ul></div>
     </div>
-    <div class="rod-fim"><span>© ${new Date().getFullYear()} EFTO — Escola de Formação de Tiro Olímpico</span><span><a href="privacidade.html">Privacidade e cookies</a> · <button type="button" class="link-btn" id="abrirCookies">Definições de cookies</button></span></div>
+    <div class="rod-fim"><span>© ${new Date().getFullYear()} EFTO — Escola de Formação de Tiro Olímpico</span><span><a href="https://www.livroreclamacoes.pt/Inicio/" target="_blank" rel="noopener">Livro de Reclamações</a> · <a href="privacidade.html">Privacidade e cookies</a> · <button type="button" class="link-btn" id="abrirCookies">Definições de cookies</button></span></div>
   </div>
 </footer>
 <nav class="barra-tel" aria-label="Ações rápidas">
@@ -201,10 +201,15 @@ if (gal) {
 }
 
 /* Formulário: envia o pedido DIRETAMENTE para o email da escola.
-   Usa o serviço gratuito FormSubmit (formsubmit.co).
-   IMPORTANTE: no 1.º envio, a FormSubmit manda um email de ativação para
-   a caixa da escola — é preciso clicar em "Activate Form" uma única vez. */
+   Usa o serviço gratuito Web3Forms (web3forms.com). A chave abaixo é PÚBLICA
+   (foi feita para ficar no site): só diz ao Web3Forms para que email enviar.
+   Para mudar o email de destino, entra-se em web3forms.com com o email da escola.
+   Anti-spam: (1) caixa-armadilha "botcheck" invisível — se vier marcada é um robô;
+   (2) quem envia menos de 3 segundos depois de abrir a página também é robô.
+   Aos robôs mostramos "enviado" mas não enviamos nada. */
+const WEB3FORMS_CHAVE = "bceb642d-f960-4e29-8589-4fb54b8364b0";
 const form = document.getElementById("form");
+const formAbertoEm = Date.now();
 
 /* Formulário com 2 tipos de pedido: "Aula experimental" ou "Treino livre".
    O link contactos.html?tipo=treino#form abre logo no treino livre
@@ -213,10 +218,10 @@ const form = document.getElementById("form");
 const TIPOS = {
   aula:   { titulo: "Pedido de aula experimental", assunto: "Novo pedido de aula experimental", msgObrig: true,
             msg: "Idade, experiência anterior, dúvidas…",
-            ok: "Pedido enviado! Entraremos em contacto consigo muito em breve." },
+            ok: "Entraremos em contacto consigo muito em breve para marcar a sua aula experimental." },
   treino: { titulo: "Pedido de treino livre",      assunto: "Novo pedido de treino livre",      msgObrig: false,
             msg: "Disciplina (carabina/pistola), dias em que gostaria de treinar, dúvidas…",
-            ok: "Pedido de treino livre enviado! Entraremos em contacto consigo muito em breve." },
+            ok: "Recebemos o seu pedido de treino livre. Entraremos em contacto consigo muito em breve." },
 };
 const tipoUrl = new URLSearchParams(location.search).get("tipo");
 let tipoPedido = tipoUrl === "treino" || tipoUrl === "atleta" ? "treino" : "aula";
@@ -318,7 +323,8 @@ if (form) form.addEventListener("submit", async e => {
   if (primeiroErro) { primeiroErro.focus(); return; }
 
   const d = new FormData(form);
-  if (d.get("_honey")) return; // proteção contra robôs de spam
+  /* proteção contra robôs de spam (ver explicação lá em cima) */
+  if (d.get("botcheck") || Date.now() - formAbertoEm < 3000) { form.reset(); mostraSucesso(); return; }
   const extra = tipoPedido === "aula"
     ? { "Disponibilidade": d.getAll("disp").join(", ") || "(não indicada)" }
     : { "Número de atleta (Federação)": d.get("federacao").trim(), "Clube": d.get("clube")?.trim() || "(não indicado)" };
@@ -327,14 +333,15 @@ if (form) form.addEventListener("submit", async e => {
   botao.disabled = true; botao.dataset.aEnviar = "1"; botao.dataset.txt = botao.innerHTML; botao.textContent = "A enviar…";
   estado.className = "estado"; estado.textContent = "";
   try {
-    const r = await fetch(`https://formsubmit.co/ajax/${EMAIL}`, {
+    const r = await fetch("https://api.web3forms.com/submit", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Accept": "application/json" },
       body: JSON.stringify({
-        _subject: `${TIPOS[tipoPedido].assunto} — ${d.get("nome")}`,
-        _template: "table",
-        _captcha: "false",
-        _replyto: d.get("email"),
+        access_key: WEB3FORMS_CHAVE,
+        subject: `${TIPOS[tipoPedido].assunto} — ${d.get("nome").trim()}`,
+        from_name: "Site EFTO",
+        replyto: d.get("email").trim(),
+        botcheck: false,
         "Tipo de pedido": TIPOS[tipoPedido].titulo,
         "Nome e apelido": d.get("nome").trim(),
         "Telefone": d.get("tel").trim(),
@@ -346,8 +353,7 @@ if (form) form.addEventListener("submit", async e => {
     const res = await r.json().catch(() => ({}));
     if (!r.ok || res.success === "false" || res.success === false) throw new Error(res.message || "erro");
     form.reset();
-    estado.className = "estado ok";
-    estado.textContent = TIPOS[tipoPedido].ok;
+    mostraSucesso();
   } catch (err) {
     estado.className = "estado erro";
     estado.innerHTML = `Não foi possível enviar agora. Ligue-nos para o <a href="${telLink}">${TELEFONE}</a> ou escreva para <a href="mailto:${EMAIL}">${EMAIL}</a>.`;
@@ -356,6 +362,28 @@ if (form) form.addEventListener("submit", async e => {
     atualizaBotao(); // depois de enviar o formulário fica vazio, por isso o botão volta a ficar desligado
   }
 });
+
+/* Mensagem de sucesso: o formulário dá lugar a uma caixa verde com "Pedido enviado!"
+   e um botão para enviar outro pedido. */
+function mostraSucesso() {
+  let caixa = form.querySelector(".form-sucesso");
+  if (!caixa) {
+    form.insertAdjacentHTML("beforeend", `<div class="form-sucesso" role="status" aria-live="polite">
+      <span class="sucesso-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
+      <h3 tabindex="-1">Pedido enviado!</h3><p></p>
+      <button type="button" class="btn btn-sec">Enviar outro pedido</button></div>`);
+    caixa = form.querySelector(".form-sucesso");
+    caixa.querySelector("button").addEventListener("click", () => {
+      form.classList.remove("enviado");
+      form.querySelector("input[name=nome]").focus();
+    });
+  }
+  caixa.querySelector("p").textContent = TIPOS[tipoPedido].ok;
+  document.getElementById("estadoForm").textContent = "";
+  form.classList.add("enviado");
+  form.scrollIntoView({ behavior: "smooth", block: "center" });
+  caixa.querySelector("h3").focus({ preventScroll: true });
+}
 
 /* ---------- COOKIES ----------
    "necessarios" / "recusado" → só o essencial (o mapa do Google fica bloqueado)

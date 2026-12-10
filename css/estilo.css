@@ -929,3 +929,19 @@ a.parc:focus-visible{outline:3px solid var(--amarelo);outline-offset:3px}
 #provasAnteriores .ev-lista{margin-top:30px}
 .art-corpo .art-gal{columns:3 200px;margin:40px 0}
 .art-corpo ul,.art-corpo ol{color:#3d475a;margin:0 0 20px 1.3em}
+
+/* Formulário: armadilha anti-spam (invisível) e mensagem de sucesso */
+.armadilha{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+form.enviado>:not(.form-sucesso){display:none}
+.form-sucesso{display:none;text-align:center;padding:30px 10px;justify-items:center;gap:14px}
+form.enviado .form-sucesso{display:grid}
+.sucesso-icone{width:74px;height:74px;border-radius:50%;background:var(--verde);color:#fff;display:grid;place-items:center}
+.sucesso-icone svg{width:38px;height:38px}
+.form-sucesso h3{outline:none}
+.form-sucesso p{color:#3d475a;max-width:34ch}
+.form-sucesso .btn{margin-top:8px}
+.form-sucesso .btn-sec{border-color:var(--navy-900);color:var(--navy-900)}
+.form-sucesso .btn-sec:hover{background:var(--navy-900);color:#fff}
+form.enviado{align-content:center}
+.form-sucesso{align-content:center}
+.form-sucesso .btn{justify-self:center;align-self:start}
