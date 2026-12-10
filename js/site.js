@@ -392,6 +392,8 @@ caixaCookies.addEventListener("click", e => {
   guardarEscolha(b.dataset.ck); caixaCookies.hidden = true; aplicarCookies();
 });
 document.getElementById("abrirCookies").onclick = () => { caixaCookies.hidden = false; };
+/* outros botões "abrir definições de cookies" (ex.: página de Privacidade) */
+document.querySelectorAll("[data-abrir-cookies]").forEach(b => b.addEventListener("click", () => { caixaCookies.hidden = false; }));
 document.addEventListener("click", e => {
   if (e.target.closest("[data-aceitar-mapa]")) { guardarEscolha("todos"); caixaCookies.hidden = true; aplicarCookies(); }
 });
