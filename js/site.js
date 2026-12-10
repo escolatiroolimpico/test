@@ -22,7 +22,7 @@ const MENU = [
 
 /* ---------- 2. EQUIPA ---------- */
 /* Para cada pessoa:
-   foto:         nome do ficheiro dentro de imagens/equipa (ex.: "francisco-algarvio.jpg"). Vazio = mostra as iniciais.
+   foto:         nome do ficheiro dentro de imagens/equipa (ex.: "francisco-algarvio.webp"). Vazio = mostra as iniciais.
    bio:          uma descrição curta da pessoa. Vazio = mostra "Biografia em breve."
    certificados: link para os certificados (ex.: um PDF em imagens/equipa ou um link do Google Drive). Vazio = sem link. */
 const EQUIPA = [
@@ -60,8 +60,8 @@ const EQUIPA = [
 
 /* ---------- 3. GALERIA (põe a foto na pasta "imagens/galeria" e escreve o nome aqui, pela ordem em que deve aparecer) ---------- */
 const GALERIA = [
-  "01.jpg","02.jpg","03.jpg","04.jpg","05.jpg","06.jpg","07.jpg","08.jpg",
-  "09.jpg","10.jpg","11.jpg","12.jpg","13.jpg","14.jpg","15.jpg","16.jpg",
+  "01.webp","02.webp","03.webp","04.webp","05.webp","06.webp","07.webp","08.webp",
+  "09.webp","10.webp","11.webp","12.webp","13.webp","14.webp","15.webp","16.webp",
 ];
 
 /* ---------- Contactos (usados no rodapé e no botão WhatsApp) ---------- */
@@ -74,14 +74,13 @@ const MORADA = "Rua Ferreira Soares, 58<br>2810-296 Almada";
 const MAPS = "https://maps.google.com/?q=Rua+Ferreira+Soares+58+2810-296+Almada";
 
 /* ---------- 4. PARCEIROS (aparecem no rodapé de todas as páginas) ----------
-   logo: ficheiro dentro de imagens/parceiros (ex.: "camara-almada.png"). Vazio = mostra um espaço reservado.
+   logo: ficheiro dentro de imagens/parceiros (ex.: "camara-almada.webp"). Vazio = mostra um espaço reservado.
    link: site do parceiro (opcional). Para tirar um espaço, apaga a linha toda. */
 const PARCEIROS = [
-  { nome: "Parceiro 1", logo: "", link: "" },
-  { nome: "Parceiro 2", logo: "", link: "" },
-  { nome: "Parceiro 3", logo: "", link: "" },
-  { nome: "Parceiro 4", logo: "", link: "" },
-  { nome: "Parceiro 5", logo: "", link: "" },
+  { nome: "INBAND Iberia", logo: "inband.webp", link: "https://www.inband.pt/" },
+  { nome: "SCATT",         logo: "scatt.webp",  link: "https://www.scatt.com/" },
+  { nome: "Rifle Ammunition", logo: "rifle.webp", link: "https://www.rifle.ind.br/" },
+  { nome: "BigMan Nutrition", logo: "bigman.webp", link: "https://www.bigman.es/" },
 ];
 
 /* =========================================================
@@ -106,8 +105,8 @@ document.body.insertAdjacentHTML("afterbegin", `
 <header id="topo">
   <div class="wrap nav">
     <a href="index.html" class="marca" aria-label="EFTO — Escola de Formação de Tiro Olímpico, página inicial">
-      <img class="logo-branco" src="imagens/logos/logo-branco.png" alt="Logótipo da Escola de Formação de Tiro Olímpico">
-      <img class="logo-cor" src="imagens/logos/logo-cor.png" alt="" aria-hidden="true">
+      <img class="logo-branco" src="imagens/logos/logo-branco.webp" alt="Logótipo da Escola de Formação de Tiro Olímpico">
+      <img class="logo-cor" src="imagens/logos/logo-cor.webp" alt="" aria-hidden="true">
     </a>
     <button class="burger" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu" id="burger">${ICONE_MENU}</button>
     <ul class="menu" id="menu">
@@ -129,11 +128,11 @@ ${semCta ? "" : `<section class="cta"><div class="wrap"><h2>Pronto para o<br>pri
       <div class="parc-lista">${PARCEIROS.map(p => {
         if (!p.logo) return `<span class="parc parc-vazio">${p.nome}</span>`;
         const img = `<img src="imagens/parceiros/${p.logo}" alt="${p.nome}" loading="lazy">`;
-        return p.link ? `<a class="parc" href="${p.link}" target="_blank" rel="noopener">${img}</a>` : `<span class="parc">${img}</span>`;
+        return p.link ? `<a class="parc" href="${p.link}" target="_blank" rel="noopener" title="${p.nome} (abre noutro separador)">${img}</a>` : `<span class="parc">${img}</span>`;
       }).join("")}</div>
     </div>
     <div class="rod-grid">
-      <div><img class="logo-rodape" src="imagens/logos/logo-branco.png" alt="EFTO" loading="lazy"><p>Escola de Formação de Tiro Olímpico.<br>Da iniciação à competição, em Almada.</p>
+      <div><img class="logo-rodape" src="imagens/logos/logo-branco.webp" alt="EFTO" loading="lazy"><p>Escola de Formação de Tiro Olímpico.<br>Da iniciação à competição, em Almada.</p>
         <div class="redes"><a href="${INSTAGRAM}" target="_blank" rel="noopener" aria-label="Instagram">${ICONES.ig}</a><a href="${FACEBOOK}" target="_blank" rel="noopener" aria-label="Facebook">${ICONES.fb}</a><a href="${YOUTUBE}" target="_blank" rel="noopener" aria-label="YouTube">${ICONES.yt}</a></div></div>
       <div><h4>Páginas</h4><ul>${MENU.map(([u, n]) => `<li><a href="${u}">${n}</a></li>`).join("")}</ul></div>
       <div><h4>Aulas</h4><ul><li>Segunda e quarta</li><li>19:00 – 20:30</li><li>20:30 – 22:00</li></ul>

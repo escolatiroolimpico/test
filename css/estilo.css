@@ -77,7 +77,7 @@ header.solido .burger{color:var(--tinta)}
 
 /* ---------- HERO (página inicial) ---------- */
 .hero{position:relative;min-height:100vh;min-height:100svh;color:#fff;display:flex;align-items:center;overflow:hidden;background:var(--navy-950)}
-.hero-bg{position:absolute;inset:0;background:url(../imagens/inicio/topo-fundo.jpg) center/cover;opacity:.3;transform:scale(1.08);animation:zoom 18s ease-out forwards}
+.hero-bg{position:absolute;inset:0;background:url(../imagens/inicio/topo-fundo.webp) center/cover;opacity:.3;transform:scale(1.08);animation:zoom 18s ease-out forwards}
 @keyframes zoom{to{transform:scale(1)}}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,var(--navy-950) 28%,rgba(10,17,36,.55) 65%,rgba(10,17,36,.25))}
 .hero .wrap{position:relative;z-index:2;display:grid;grid-template-columns:1.3fr .7fr;gap:60px;align-items:center;padding-top:150px;padding-bottom:80px;width:100%}
@@ -246,7 +246,7 @@ header.solido .burger{color:var(--tinta)}
 .aviso{margin-top:28px;background:var(--creme);border-left:4px solid var(--amarelo);padding:16px 20px;font-size:.96rem}
 
 /* ---------- PANORAMA ---------- */
-.panorama{height:380px;background:url(../imagens/escola/panorama-fundo.jpg) center/cover fixed;position:relative;display:grid;place-items:center;text-align:center;color:#fff}
+.panorama{height:380px;background:url(../imagens/escola/panorama-fundo.webp) center/cover fixed;position:relative;display:grid;place-items:center;text-align:center;color:#fff}
 .panorama::before{content:"";position:absolute;inset:0;background:rgba(10,17,36,.55)}
 .panorama p{position:relative;font-family:var(--titulo);font-size:clamp(2.4rem,6vw,4.6rem);text-transform:uppercase;font-weight:900;line-height:.95;padding:0 20px}
 .panorama p span{color:var(--amarelo)}
@@ -395,7 +395,7 @@ form [hidden]{display:none}
 .consent a{color:var(--tinta)}
 
 /* ---------- MAPA bloqueado até aceitar cookies ---------- */
-.mapa-bloq{min-height:260px;border-radius:var(--raio);background:var(--navy-800) url(../imagens/contactos/mapa-fundo.jpg) center/cover;background-blend-mode:multiply;display:grid;place-content:center;gap:14px;text-align:center;padding:24px;color:rgba(255,255,255,.85)}
+.mapa-bloq{min-height:260px;border-radius:var(--raio);background:var(--navy-800) url(../imagens/contactos/mapa-fundo.webp) center/cover;background-blend-mode:multiply;display:grid;place-content:center;gap:14px;text-align:center;padding:24px;color:rgba(255,255,255,.85)}
 .mapa-bloq .btn{justify-self:center}
 
 /* ---------- AVISO DE COOKIES ---------- */
@@ -821,7 +821,7 @@ html,body{overscroll-behavior-x:none}
 .res-tabela th.c-nome,.res-tabela td.c-nome{text-align:left}
 .res-tabela th.c-pos,.res-tabela td.c-pos{text-align:center;width:64px}
 .res-tabela td{padding:12px 10px;border-top:1px solid var(--linha);text-align:right;white-space:nowrap}
-.res-tabela tbody tr:nth-child(even){background:#faf9f5}
+.res-tabela tbody tr.par{background:#faf9f5}
 .res-tabela tbody tr:hover{background:var(--creme)}
 .res-tabela tbody tr[hidden]{display:none}
 .res-tabela td.c-nome b{display:block;font-weight:600}
@@ -839,7 +839,7 @@ tr.m1{--c:var(--amarelo)}tr.m2{--c:#a9b1be}tr.m3{--c:#c27c45}
 tr.nao td{color:#9aa1ad}
 tr.nao td.c-nome b{color:#7d8595}
 .dns{font-family:var(--texto);font-size:.78rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:#9aa1ad}
-.series-mob{display:none}
+.series-linha,.series-linha[hidden]{display:none}
 .res-legenda{margin-top:14px;color:var(--cinza);font-size:.88rem}
 .so-tel{display:none}
 /* final a 24 tiros */
@@ -885,12 +885,19 @@ tr.nao td.c-nome b{color:#7d8595}
   .res-tabela:not(.res-f24) .c-s,.res-tabela .c-x{display:none}
   .res-tabela td,.res-tabela th{padding:11px 8px}
   .res-tabela td.c-nome{white-space:normal}
-  .res-tabela:not(.res-f24) tbody tr:has(.series-mob){cursor:pointer}
-  .res-tabela:not(.res-f24) tbody tr:has(.series-mob) td.c-nome b::after{content:"\00a0▾";color:var(--cinza);font-size:.8em}
+  .res-tabela tbody tr.tem-series{cursor:pointer}
+  .res-tabela tbody tr.tem-series td.c-nome b::after{content:"\00a0▾";color:var(--cinza);font-size:.8em}
   .res-tabela tbody tr.aberto td.c-nome b::after{content:"\00a0▴"}
-  tr.aberto .series-mob{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
-  .series-mob span{background:var(--papel);border-radius:3px;padding:5px 4px;text-align:center;font-weight:600;font-size:.88rem}
-  .series-mob i{display:block;font-style:normal;font-size:.65rem;color:var(--cinza);letter-spacing:.06em}
+  /* linha das séries: largura toda, 6 séries lado a lado e o 10* à direita */
+  .res-tabela tbody tr.aberto td{border-bottom:0}
+  .series-linha:not([hidden]){display:table-row;cursor:pointer}
+  .res-tabela .series-linha td{border-top:0;padding:0 8px 12px 8px}
+  .series-mob{display:flex;gap:4px;align-items:stretch}
+  .series-mob span{flex:1 1 0;min-width:0;background:#fff;border:1px solid var(--linha);border-radius:3px;padding:5px 2px;text-align:center;font-weight:600;font-size:.9rem;line-height:1.25}
+  .series-mob span.melhor{color:var(--verde);border-color:var(--verde)}
+  .series-mob i{display:block;font-style:normal;font-size:.62rem;font-weight:700;color:var(--cinza);letter-spacing:.06em}
+  .series-mob span.x{flex:0 0 52px;margin-left:10px;background:var(--navy-950);border-color:var(--navy-950);color:var(--amarelo)}
+  .series-mob span.x i{color:rgba(255,255,255,.65)}
   .res-tabela td.c-tot{font-size:1.3rem}
   .so-tel{display:inline}.so-pc{display:none}
   .res-atleta li a{column-gap:10px}
@@ -904,3 +911,11 @@ tr.nao td.c-nome b{color:#7d8595}
   .res-f24 td.c-nome{min-width:160px}
   .res-f24 td.c-nome small{font-size:.68rem}
 }
+
+/* ===== Parceiros com logótipo a cores (v=30) ===== */
+.parc-lista{grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
+.parc:not(.parc-vazio){height:96px;background:rgba(255,255,255,.95);padding:16px 20px}
+.parc img{max-height:60px;max-width:100%;object-fit:contain;filter:none;opacity:1}
+a.parc:hover{background:#fff;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
+a.parc:focus-visible{outline:3px solid var(--amarelo);outline-offset:3px}
+@media (max-width:560px){.parc-lista{grid-template-columns:1fr 1fr;gap:10px}.parc:not(.parc-vazio){height:80px;padding:12px 14px}.parc img{max-height:48px}}

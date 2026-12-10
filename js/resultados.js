@@ -182,15 +182,18 @@ function desenhaGrupo(g) {
     <div class="res-tabela-caixa res-in">
       <table class="res-tabela">
         <thead><tr><th class="c-pos">Pos.</th><th class="c-nome">Atleta</th>${Array.from({ length: nSeries }, (_, i) => `<th class="c-s">S${i + 1}</th>`).join("")}<th class="c-tot">Total</th>${temX ? `<th class="c-x" title="Número de dez interiores (desempate)">10*</th>` : ""}</tr></thead>
-        <tbody>${g.linhas.map(l => `
-          <tr class="${l.estado ? "nao" : ""}${l.pos <= 3 && !l.estado ? " top m" + l.pos : ""}" data-nome="${esc(slug(l.nome))}" tabindex="0" aria-expanded="false">
+        <tbody>${g.linhas.map((l, n) => `
+          <tr class="atleta${n % 2 ? " par" : ""}${l.series.length ? " tem-series" : ""}${l.estado ? " nao" : ""}${l.pos <= 3 && !l.estado ? " top m" + l.pos : ""}" data-nome="${esc(slug(l.nome))}" tabindex="0" aria-expanded="false">
             <td class="c-pos"><span>${l.estado ? "—" : l.pos}</span></td>
-            <td class="c-nome"><b>${esc(l.nome)}</b><small>${esc(l.clube)}</small>
-              ${l.series.length ? `<div class="series-mob">${l.series.map((s, i) => `<span><i>S${i + 1}</i>${pts(s, g.disc)}</span>`).join("")}${temX && l.x != null ? `<span><i>10*</i>${l.x}</span>` : ""}</div>` : ""}</td>
+            <td class="c-nome"><b>${esc(l.nome)}</b><small>${esc(l.clube)}</small></td>
             ${Array.from({ length: nSeries }, (_, i) => { const s = l.series[i]; return `<td class="c-s${s === melhorSerie ? " melhor" : ""}">${s == null ? "" : pts(s, g.disc)}</td>`; }).join("")}
             <td class="c-tot">${l.estado ? `<span class="dns" title="Não compareceu">Não compareceu</span>` : pts(l.total, g.disc)}</td>
             ${temX ? `<td class="c-x">${l.x ?? ""}</td>` : ""}
-          </tr>`).join("")}
+          </tr>${l.series.length ? `
+          <tr class="series-linha${n % 2 ? " par" : ""}${l.pos <= 3 && !l.estado ? " top m" + l.pos : ""}" hidden><td colspan="${3 + nSeries + (temX ? 1 : 0)}"><div class="series-mob">
+            ${l.series.map((s, i) => `<span class="${s === melhorSerie ? "melhor" : ""}"><i>S${i + 1}</i>${pts(s, g.disc)}</span>`).join("")}
+            ${temX && l.x != null ? `<span class="x"><i>10*</i>${l.x}</span>` : ""}
+          </div></td></tr>` : ""}`).join("")}
         </tbody>
       </table>
     </div>
@@ -231,13 +234,24 @@ function desenhaFinal24(f) {
 function ligaTabela() {
   const tabela = raiz.querySelector(".res-tabela");
   if (!tabela) return;
-  const abre = tr => { if (!tr || !tr.querySelector(".series-mob")) return; const a = tr.classList.toggle("aberto"); tr.setAttribute("aria-expanded", a); };
+  /* cada atleta tem por baixo uma linha escondida (.series-linha) com as séries lado a lado */
+  const abre = tr => {
+    if (tr?.classList.contains("series-linha")) tr = tr.previousElementSibling;
+    if (!tr?.classList.contains("tem-series")) return;
+    const a = tr.classList.toggle("aberto");
+    tr.setAttribute("aria-expanded", a);
+    tr.nextElementSibling.hidden = !a;
+  };
   tabela.addEventListener("click", e => abre(e.target.closest("tbody tr")));
   tabela.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); abre(e.target.closest("tbody tr")); } });
   const filtro = document.getElementById("filtraTabela");
   filtro?.addEventListener("input", () => {
     const q = slug(filtro.value.trim());
-    tabela.querySelectorAll("tbody tr").forEach(tr => { tr.hidden = q && !tr.dataset.nome.includes(q); });
+    tabela.querySelectorAll("tbody tr.atleta").forEach(tr => {
+      tr.hidden = q && !tr.dataset.nome.includes(q);
+      const s = tr.nextElementSibling;
+      if (s?.classList.contains("series-linha")) s.hidden = tr.hidden || !tr.classList.contains("aberto");
+    });
   });
 }
 
