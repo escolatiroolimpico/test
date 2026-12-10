@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="imagens/inicio/topo-fundo.webp">
-<link rel="stylesheet" href="css/estilo.css?v=30">
+<link rel="stylesheet" href="css/estilo.css?v=31">
 </head>
 <body>
 
@@ -110,7 +110,7 @@
   </div>
 </section>
 
-<!-- NOTÍCIAS: os 3 artigos mais recentes (copie da página noticias.html quando publicar um novo) -->
+<!-- NOTÍCIAS: os 3 artigos mais recentes (vêm de dados/noticias.json — mude-os no painel /admin) -->
 <section class="sec">
   <div class="wrap">
     <div class="sec-topo">
@@ -120,35 +120,7 @@
       </div>
       <a href="noticias.html" class="link-seta">Ver todos os artigos →</a>
     </div>
-    <div class="art-grid">
-      <a class="art rv" href="artigo-sports-club-madeira.html">
-        <img loading="lazy" src="imagens/noticias/artigo-sports-club-madeira.webp" alt="Atletas e equipa do Sports Club da Madeira em frente ao painel da EFTO" style="object-position:center 40%">
-        <div class="corpo">
-          <div class="art-meta"><span class="cat">Notícias da escola</span><span>19 set 2026</span></div>
-          <h3>Sports Club da Madeira em visita à EFTO</h3>
-          <p>Os atletas madeirenses assistiram à 7.ª prova do Troféu BIG e experimentaram o equipamento da escola.</p>
-          <span class="ler">Ler mais →</span>
-        </div>
-      </a>
-      <a class="art rv" href="artigo.html">
-        <img loading="lazy" src="imagens/noticias/artigo-respiracao.webp" alt="Atleta da EFTO a fazer pontaria" style="object-position:center 30%">
-        <div class="corpo">
-          <div class="art-meta"><span class="cat">Dicas de treino</span><span>[data]</span></div>
-          <h3>Respiração e disparo: 5 dicas para quem está a começar</h3>
-          <p>[Texto provisório] Como a respiração influencia a pontaria e que hábitos simples ajudam a manter a calma no posto de tiro.</p>
-          <span class="ler">Ler mais →</span>
-        </div>
-      </a>
-      <a class="art rv" href="artigo.html">
-        <img loading="lazy" src="imagens/noticias/artigo-resultados.webp" alt="Jovens atletas no pódio">
-        <div class="corpo">
-          <div class="art-meta"><span class="cat">Resultados</span><span>[data]</span></div>
-          <h3>Resultados da [N.ª] jornada do Troféu BIG</h3>
-          <p>[Texto provisório] Classificações, recordes pessoais e os destaques dos atletas da EFTO na última prova.</p>
-          <span class="ler">Ler mais →</span>
-        </div>
-      </a>
-    </div>
+    <div class="art-grid" id="artRecentes"></div>
   </div>
 </section>
 
@@ -159,7 +131,7 @@
     <div class="ev-grid">
       <a href="eventos.html#mamona" class="ev rv" style="text-decoration:none"><img loading="lazy" src="imagens/eventos/visita-patricia-mamona.webp" alt=""><span class="tag">Visita</span><h3>Patrícia Mamona na EFTO</h3><p>A medalhada olímpica experimentou o Tiro Olímpico.</p></a>
       <a href="eventos.html#campeoes" class="ev rv" style="text-decoration:none"><img loading="lazy" src="imagens/eventos/trofeu-campeoes.webp" alt="" style="object-position:center 20%"><span class="tag">Prova</span><h3>Troféu dos Campeões</h3><p>Os melhores atletas frente a frente.</p></a>
-      <a href="artigo-sports-club-madeira.html" class="ev rv" style="text-decoration:none"><img loading="lazy" src="imagens/eventos/visita-sports-club-madeira.webp" alt=""><span class="tag">Visita</span><h3>Sports Club da Madeira</h3><p>Atletas madeirenses na nossa carreira de tiro.</p></a>
+      <a href="artigo.html?id=sports-club-madeira" class="ev rv" style="text-decoration:none"><img loading="lazy" src="imagens/eventos/visita-sports-club-madeira.webp" alt=""><span class="tag">Visita</span><h3>Sports Club da Madeira</h3><p>Atletas madeirenses na nossa carreira de tiro.</p></a>
     </div>
     <a href="eventos.html" class="link-seta">Todos os eventos →</a>
   </div>
@@ -174,6 +146,6 @@
   </div>
 </section>
 
-<script src="js/site.js?v=18"></script>
+<script src="js/site.js?v=19"></script>
 </body>
 </html>

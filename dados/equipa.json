@@ -1,0 +1,14 @@
+{
+  "equipa": [
+    { "nome": "Francisco Algarvio", "funcao": "Mentor e treinador", "clube": "", "foto": "", "bio": "", "certificacoes": [], "certificados": "" },
+    { "nome": "José Carlos", "funcao": "Responsável pela formação e pela organização das competições", "clube": "", "foto": "", "bio": "", "certificacoes": [], "certificados": "" },
+    { "nome": "Daniel Gonçalves", "funcao": "Treinador", "clube": "", "foto": "", "bio": "", "certificacoes": [], "certificados": "" },
+    { "nome": "José Figueiredo", "funcao": "Treinador", "clube": "", "foto": "", "bio": "", "certificacoes": [], "certificados": "" },
+    { "nome": "Lígia Trepado", "funcao": "Atleta e treinadora", "clube": "", "foto": "", "bio": "", "certificacoes": [], "certificados": "" },
+    { "nome": "Luís Paz", "funcao": "Staff técnico e treinador", "clube": "", "foto": "", "bio": "", "certificacoes": [], "certificados": "" },
+    { "nome": "António Coelho", "funcao": "Juiz-árbitro", "clube": "", "foto": "", "bio": "", "certificacoes": [], "certificados": "" },
+    { "nome": "Rodrigo Algarvio", "funcao": "Técnico de operações", "clube": "", "foto": "", "bio": "", "certificacoes": [], "certificados": "" },
+    { "nome": "Felipe Puttim", "funcao": "Técnico de operações", "clube": "", "foto": "", "bio": "", "certificacoes": [], "certificados": "" },
+    { "nome": "Francisco Geraldes", "funcao": "Técnico de operações", "clube": "", "foto": "", "bio": "", "certificacoes": [], "certificados": "" }
+  ]
+}

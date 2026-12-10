@@ -1,6 +1,6 @@
 /* =========================================================
    EFTO — ficheiro partilhado por todas as páginas
-   Aqui mudas o MENU, o RODAPÉ, a EQUIPA e a GALERIA.
+   Aqui mudas o MENU, o RODAPÉ e a GALERIA.
    ========================================================= */
 
 /* ---------- 0. NOME DA SECÇÃO DE ARTIGOS (provisório) ----------
@@ -20,43 +20,9 @@ const MENU = [
   ["contactos.html", "Contactos"],
 ];
 
-/* ---------- 2. EQUIPA ---------- */
-/* Para cada pessoa:
-   foto:         nome do ficheiro dentro de imagens/equipa (ex.: "francisco-algarvio.webp"). Vazio = mostra as iniciais.
-   bio:          uma descrição curta da pessoa. Vazio = mostra "Biografia em breve."
-   certificados: link para os certificados (ex.: um PDF em imagens/equipa ou um link do Google Drive). Vazio = sem link. */
-const EQUIPA = [
-  { nome: "Francisco Algarvio", funcao: "Mentor e treinador",
-    foto: "", bio: "",
-    certificados: "" },
-  { nome: "José Carlos", funcao: "Responsável pela formação e pela organização das competições",
-    foto: "", bio: "",
-    certificados: "" },
-  { nome: "Daniel Gonçalves", funcao: "Treinador",
-    foto: "", bio: "",
-    certificados: "" },
-  { nome: "José Figueiredo", funcao: "Treinador",
-    foto: "", bio: "",
-    certificados: "" },
-  { nome: "Lígia Trepado", funcao: "Atleta e treinadora",
-    foto: "", bio: "",
-    certificados: "" },
-  { nome: "Luís Paz", funcao: "Staff técnico e treinador",
-    foto: "", bio: "",
-    certificados: "" },
-  { nome: "António Coelho", funcao: "Juiz-árbitro",
-    foto: "", bio: "",
-    certificados: "" },
-  { nome: "Rodrigo Algarvio", funcao: "Técnico de operações",
-    foto: "", bio: "",
-    certificados: "" },
-  { nome: "Felipe Puttim", funcao: "Técnico de operações",
-    foto: "", bio: "",
-    certificados: "" },
-  { nome: "Francisco Geraldes", funcao: "Técnico de operações",
-    foto: "", bio: "",
-    certificados: "" },
-];
+/* ---------- 2. EQUIPA, NOTÍCIAS, PROVAS, PREÇÁRIO e PARCERIAS ----------
+   Estes conteúdos vivem na pasta "dados" (ficheiros .json) e mudam-se pelo PAINEL: <endereço do site>/admin
+   O "motor" que os mostra nas páginas está no fim deste ficheiro (secção CONTEÚDO DO PAINEL). */
 
 /* ---------- 3. GALERIA (põe a foto na pasta "imagens/galeria" e escreve o nome aqui, pela ordem em que deve aparecer) ---------- */
 const GALERIA = [
@@ -72,16 +38,6 @@ const FACEBOOK = "https://www.facebook.com/p/Escola-de-Forma%C3%A7%C3%A3o-de-Tir
 const YOUTUBE = "https://www.youtube.com/@escolatiroolimpico";
 const MORADA = "Rua Ferreira Soares, 58<br>2810-296 Almada";
 const MAPS = "https://maps.google.com/?q=Rua+Ferreira+Soares+58+2810-296+Almada";
-
-/* ---------- 4. PARCEIROS (aparecem no rodapé de todas as páginas) ----------
-   logo: ficheiro dentro de imagens/parceiros (ex.: "camara-almada.webp"). Vazio = mostra um espaço reservado.
-   link: site do parceiro (opcional). Para tirar um espaço, apaga a linha toda. */
-const PARCEIROS = [
-  { nome: "INBAND Iberia", logo: "inband.webp", link: "https://www.inband.pt/" },
-  { nome: "SCATT",         logo: "scatt.webp",  link: "https://www.scatt.com/" },
-  { nome: "Rifle Ammunition", logo: "rifle.webp", link: "https://www.rifle.ind.br/" },
-  { nome: "BigMan Nutrition", logo: "bigman.webp", link: "https://www.bigman.es/" },
-];
 
 /* =========================================================
    A partir daqui é o "motor" — normalmente não precisas mexer.
@@ -125,11 +81,7 @@ ${semCta ? "" : `<section class="cta"><div class="wrap"><h2>Pronto para o<br>pri
   <div class="wrap">
     <div class="parceiros">
       <h4>Parceiros e apoios</h4>
-      <div class="parc-lista">${PARCEIROS.map(p => {
-        if (!p.logo) return `<span class="parc parc-vazio">${p.nome}</span>`;
-        const img = `<img src="imagens/parceiros/${p.logo}" alt="${p.nome}" loading="lazy">`;
-        return p.link ? `<a class="parc" href="${p.link}" target="_blank" rel="noopener" title="${p.nome} (abre noutro separador)">${img}</a>` : `<span class="parc">${img}</span>`;
-      }).join("")}</div>
+      <div class="parc-lista" id="parcLista"></div>
     </div>
     <div class="rod-grid">
       <div><img class="logo-rodape" src="imagens/logos/logo-branco.webp" alt="EFTO" loading="lazy"><p>Escola de Formação de Tiro Olímpico.<br>Da iniciação à competição, em Almada.</p>
@@ -171,10 +123,14 @@ filtros.forEach(botao => botao.addEventListener("click", () => {
 
 /* Botões de partilha (página de artigo) */
 const partilha = document.querySelector(".partilha");
-if (partilha) {
+/* (volta a ser chamada quando o artigo acaba de carregar, para usar o título certo) */
+function atualizaPartilha() {
   const url = encodeURIComponent(location.href), titulo = encodeURIComponent(document.title);
   partilha.querySelector("[data-rede=fb]").href = `https://www.facebook.com/sharer/sharer.php?u=${url}`;
   partilha.querySelector("[data-rede=wa]").href = `https://wa.me/?text=${titulo}%20${url}`;
+}
+if (partilha) {
+  atualizaPartilha();
   const copiar = partilha.querySelector("[data-rede=link]");
   copiar.addEventListener("click", async () => {
     try { await navigator.clipboard.writeText(location.href); copiar.setAttribute("aria-label", "Link copiado"); copiar.classList.add("ok"); }
@@ -202,26 +158,35 @@ menu.querySelectorAll("a").forEach(a => a.addEventListener("click", () => abrirM
 addEventListener("keydown", e => { if (e.key === "Escape" && menu.classList.contains("aberto")) { abrirMenu(false); burger.focus(); } });
 matchMedia("(min-width:1201px)").addEventListener("change", e => { if (e.matches) abrirMenu(false); });
 
-/* Equipa (só nas páginas que têm <div id="equipaGrid">) */
-const eq = document.getElementById("equipaGrid");
-if (eq) {
-  const cores = ["var(--vermelho)", "var(--amarelo)", "var(--verde)", "var(--navy-700)"];
-  eq.innerHTML = EQUIPA.map((m, i) => {
-    const iniciais = m.nome.split(" ").map(p => p[0]).slice(0, 2).join("");
-    const foto = m.foto
-      ? `<img class="membro-foto" src="imagens/equipa/${m.foto}" alt="${m.nome}" loading="lazy">`
-      : `<span class="membro-foto avatar" style="background:${cores[i % 4]}">${iniciais}</span>`;
-    const cert = m.certificados
-      ? `<a class="membro-cert" href="${m.certificados}" target="_blank" rel="noopener">Ver certificados →</a>`
-      : `<span class="membro-cert sem">Certificados em breve</span>`;
-    return `<article class="membro rv">
-      <div class="membro-lado"><h3>${m.nome}</h3><span class="membro-funcao">${m.funcao}</span>${foto}</div>
-      <div class="membro-texto"><p>${m.bio || "Biografia em breve."}</p>${cert}</div>
-    </article>`;
-  }).join("");
+/* Visualizador de fotos (ecrã inteiro com setas). Serve a Galeria e as galerias das notícias.
+   ligaVisualizador(caixa, fotos): os botões com data-i dentro da caixa abrem a foto n.º i da lista "fotos" (caminhos completos). */
+function ligaVisualizador(caixa, fotos) {
+  if (!document.getElementById("lb")) {
+    document.body.insertAdjacentHTML("beforeend", `<div class="lightbox" id="lb" role="dialog" aria-label="Fotografia ampliada"><button class="lb-btn lb-fechar" id="lbX" aria-label="Fechar">×</button><button class="lb-btn lb-ant" id="lbA" aria-label="Anterior">‹</button><img id="lbImg" alt=""><button class="lb-btn lb-seg" id="lbS" aria-label="Seguinte">›</button></div>`);
+    const lb = document.getElementById("lb");
+    const fecha = () => lb.classList.remove("aberto");
+    document.getElementById("lbX").onclick = fecha;
+    document.getElementById("lbA").onclick = () => lb.mostra(-1);
+    document.getElementById("lbS").onclick = () => lb.mostra(+1);
+    lb.addEventListener("click", e => { if (e.target === lb) fecha(); });
+    addEventListener("keydown", e => {
+      if (!lb.classList.contains("aberto")) return;
+      if (e.key === "Escape") fecha();
+      if (e.key === "ArrowLeft") lb.mostra(-1);
+      if (e.key === "ArrowRight") lb.mostra(+1);
+    });
+  }
+  const lb = document.getElementById("lb"), lbImg = document.getElementById("lbImg");
+  caixa.addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]"); if (!b) return;
+    let atual = +b.dataset.i;
+    const abre = () => { lbImg.src = fotos[atual]; lb.classList.add("aberto"); };
+    lb.mostra = passo => { atual = (atual + passo + fotos.length) % fotos.length; abre(); };
+    abre();
+  });
 }
 
-/* Galeria + visualizador
+/* Galeria
    - página Galeria: mostra todas as fotos
    - página inicial (class "gal-mini"): mostra só as primeiras (data-limite) em miniatura + um quadrado "Ver mais"
    O visualizador deixa sempre passar por TODAS as fotos com as setas. */
@@ -232,22 +197,7 @@ if (gal) {
   const mini = gal.classList.contains("gal-mini");
   gal.innerHTML = fotos.slice(0, limite).map((f, i) => `<button data-i="${i}" class="rv" aria-label="Ampliar fotografia ${i + 1}"><img loading="lazy" src="imagens/galeria/${f}" alt="Fotografia da EFTO ${i + 1}"></button>`).join("")
     + (mini ? `<a class="gal-mais rv" href="galeria.html" style="background-image:url(imagens/galeria/${fotos[limite % fotos.length]})"><span><b>Ver mais</b>${fotos.length} fotos →</span></a>` : "");
-  document.body.insertAdjacentHTML("beforeend", `<div class="lightbox" id="lb" role="dialog" aria-label="Fotografia ampliada"><button class="lb-btn lb-fechar" id="lbX" aria-label="Fechar">×</button><button class="lb-btn lb-ant" id="lbA" aria-label="Anterior">‹</button><img id="lbImg" alt=""><button class="lb-btn lb-seg" id="lbS" aria-label="Seguinte">›</button></div>`);
-  const lb = document.getElementById("lb"), lbImg = document.getElementById("lbImg");
-  let atual = 0;
-  const mostra = i => { atual = (i + fotos.length) % fotos.length; lbImg.src = "imagens/galeria/" + fotos[atual]; lb.classList.add("aberto"); };
-  const fecha = () => lb.classList.remove("aberto");
-  gal.addEventListener("click", e => { const b = e.target.closest("button"); if (b) mostra(+b.dataset.i); });
-  document.getElementById("lbX").onclick = fecha;
-  document.getElementById("lbA").onclick = () => mostra(atual - 1);
-  document.getElementById("lbS").onclick = () => mostra(atual + 1);
-  lb.addEventListener("click", e => { if (e.target === lb) fecha(); });
-  addEventListener("keydown", e => {
-    if (!lb.classList.contains("aberto")) return;
-    if (e.key === "Escape") fecha();
-    if (e.key === "ArrowLeft") mostra(atual - 1);
-    if (e.key === "ArrowRight") mostra(atual + 1);
-  });
+  ligaVisualizador(gal, fotos.map(f => "imagens/galeria/" + f));
 }
 
 /* Formulário: envia o pedido DIRETAMENTE para o email da escola.
@@ -470,3 +420,259 @@ const io = new IntersectionObserver(es => es.forEach(e => {
   setTimeout(() => { el.style.transitionDelay = ""; }, 1400); // depois de aparecer, o hover reage sem atraso
 }), { threshold: .12, rootMargin: "0px 0px -40px 0px" });
 document.querySelectorAll(".rv").forEach(el => semMovimento ? el.classList.add("on") : io.observe(el));
+
+/* =========================================================
+   CONTEÚDO DO PAINEL (/admin)
+   As notícias, provas, equipa, preçário e parcerias estão em dados/*.json.
+   O painel muda esses ficheiros; aqui são lidos e mostrados com o aspeto de sempre.
+   ========================================================= */
+/* lê um ficheiro de dados (no-cache = pergunta sempre ao servidor se há versão nova) */
+const lerDados = nome => fetch(`dados/${nome}.json`, { cache: "no-cache" })
+  .then(r => { if (!r.ok) throw new Error(`dados/${nome}.json: ${r.status}`); return r.json(); });
+const avisaErro = e => console.warn("EFTO — não foi possível carregar o conteúdo:", e);
+
+/* escreve texto em segurança dentro do HTML */
+const esc = t => String(t ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* Caminho de uma imagem ou ficheiro. O painel guarda "/imagens/painel/foto.webp": tiramos a "/" do início
+   para funcionar tanto em escolatiroolimpico.github.io/test como em escolatiroolimpico.pt.
+   Um nome sem pasta (ex.: "foto.webp") fica dentro da pasta indicada. */
+const caminho = (p, pasta = "") => {
+  p = String(p || "").trim();
+  if (!p) return "";
+  if (/^(javascript|data|vbscript):/i.test(p)) return "#";
+  if (/^([a-z]+:|\/\/|#)/i.test(p)) return p;
+  return p.includes("/") || p.includes("#") || p.includes(".html") ? p.replace(/^\/+/, "") : pasta + p;
+};
+const externo = u => /^(https?:)?\/\//i.test(u) ? ' target="_blank" rel="noopener"' : "";
+const slug = t => String(t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/* Datas: o painel guarda "2026-09-19" */
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const DIAS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+const lerData = d => { const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(d || ""); return m ? new Date(+m[1], m[2] - 1, +m[3]) : null; };
+const dataCurta = d => { const x = lerData(d); return x ? `${x.getDate()} ${MESES[x.getMonth()].slice(0, 3)} ${x.getFullYear()}` : "[data]"; };
+const dataLonga = d => { const x = lerData(d); return x ? `${x.getDate()} de ${MESES[x.getMonth()]} de ${x.getFullYear()}` : "[data]"; };
+const hora = h => (String(h || "").match(/^\d{1,2}:\d{2}/) || [""])[0];
+
+/* Texto das notícias (Markdown) → HTML, com as mesmas peças dos artigos:
+   ## Título  ·  > Citação (linha "— Nome" = autor)  ·  ![descrição](foto "legenda")  ·  **negrito**  ·  *itálico*  ·  [link](endereço)  ·  listas com "-" ou "1." */
+function linhaMd(t) {
+  t = esc(t).replace(/\\([\\`*_{}\[\]()#+\-.!>~|])/g, (_, c) => "&#" + c.charCodeAt(0) + ";");
+  t = t.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, txt, url) => {
+    const u = caminho(url.replace(/&amp;/g, "&"));
+    return `<a href="${esc(u)}"${externo(u)}>${txt}</a>`;
+  });
+  return t.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")
+          .replace(/(^|[^*\w])\*(?=\S)(.+?)\*(?![*\w])/g, "$1<i>$2</i>")
+          .replace(/(?: {2,}|\\)\n/g, "<br>").replace(/\n/g, " ");
+}
+function md(texto) {
+  let primeiroP = true;
+  return String(texto || "").replace(/\r/g, "").trim().split(/\n\s*\n/).map(bloco => {
+    bloco = bloco.trim();
+    const linhas = bloco.split("\n");
+    const tit = /^(#{1,4})\s+(.*)$/.exec(bloco);
+    if (tit && linhas.length === 1) return tit[1].length <= 2 ? `<h2>${linhaMd(tit[2])}</h2>` : `<h3>${linhaMd(tit[2])}</h3>`;
+    const img = /^!\[([^\]]*)\]\((\S+?)(?:\s+"([^"]*)")?\)$/.exec(bloco);
+    if (img) return `<figure><img loading="lazy" src="${esc(caminho(img[2]))}" alt="${esc(img[1])}">${img[3] ? `<figcaption>${esc(img[3])}</figcaption>` : ""}</figure>`;
+    if (linhas.every(l => l.startsWith(">"))) {
+      const ls = linhas.map(l => l.replace(/^>\s?/, "")).filter(l => l.trim());
+      const autor = ls.length > 1 && /^(—|--|–)\s*/.test(ls[ls.length - 1]) ? ls.pop() : "";
+      return `<blockquote>${ls.map(l => `<p>${linhaMd(l)}</p>`).join("")}${autor ? `<cite>— ${linhaMd(autor.replace(/^(—|--|–)\s*/, ""))}</cite>` : ""}</blockquote>`;
+    }
+    if (linhas.every(l => /^[-*+]\s/.test(l))) return `<ul>${linhas.map(l => `<li>${linhaMd(l.replace(/^[-*+]\s/, ""))}</li>`).join("")}</ul>`;
+    if (linhas.every(l => /^\d+[.)]\s/.test(l))) return `<ol>${linhas.map(l => `<li>${linhaMd(l.replace(/^\d+[.)]\s/, ""))}</li>`).join("")}</ol>`;
+    const cls = primeiroP ? ' class="intro"' : ""; primeiroP = false;
+    return `<p${cls}>${linhaMd(bloco)}</p>`;
+  }).join("\n");
+}
+
+/* Mostra com animação os blocos que acabaram de chegar (como o resto da página) */
+const GRELHAS = ".art-grid, .ev-grid, .equipa-grid, .ev-lista";
+function anima(raiz) {
+  [raiz, ...raiz.querySelectorAll(GRELHAS)].filter(g => g.matches(GRELHAS)).forEach(g =>
+    [...g.children].forEach((c, i) => { c.classList.add("rv"); c.style.transitionDelay = Math.min(i % 8, 5) * 90 + "ms"; }));
+  [raiz, ...raiz.querySelectorAll(".rv:not(.on)")].filter(el => el.matches(".rv:not(.on)"))
+    .forEach(el => semMovimento ? el.classList.add("on") : io.observe(el));
+}
+
+/* ---------- PARCERIAS (rodapé de todas as páginas) ---------- */
+const parcLista = document.getElementById("parcLista");
+lerDados("parcerias").then(d => {
+  parcLista.innerHTML = (d.parcerias || []).map(p => {
+    const nome = esc(p.nome), dica = esc(p.descricao ? `${p.nome} — ${p.descricao}` : p.nome);
+    if (!p.logo) return `<span class="parc parc-vazio" title="${dica}">${nome}</span>`;
+    const img = `<img src="${esc(caminho(p.logo, "imagens/parceiros/"))}" alt="${nome}" loading="lazy">`;
+    return p.link
+      ? `<a class="parc" href="${esc(caminho(p.link))}" target="_blank" rel="noopener" title="${dica} (abre noutro separador)">${img}</a>`
+      : `<span class="parc" title="${dica}">${img}</span>`;
+  }).join("");
+}).catch(avisaErro);
+
+/* ---------- EQUIPA (página equipa.html) ---------- */
+const eq = document.getElementById("equipaGrid");
+if (eq) lerDados("equipa").then(d => {
+  const cores = ["var(--vermelho)", "var(--amarelo)", "var(--verde)", "var(--navy-700)"];
+  eq.innerHTML = (d.equipa || []).map((m, i) => {
+    const iniciais = esc(String(m.nome || "").split(" ").filter(Boolean).map(p => p[0]).slice(0, 2).join(""));
+    const foto = m.foto
+      ? `<img class="membro-foto" src="${esc(caminho(m.foto, "imagens/equipa/"))}" alt="${esc(m.nome)}" loading="lazy">`
+      : `<span class="membro-foto avatar" style="background:${cores[i % 4]}">${iniciais}</span>`;
+    const certs = (m.certificacoes || []).map(c => typeof c === "string" ? c : c && c.nome).filter(Boolean);
+    const cert = m.certificados
+      ? `<a class="membro-cert" href="${esc(caminho(m.certificados, "imagens/equipa/"))}" target="_blank" rel="noopener">Ver certificados →</a>`
+      : (certs.length ? "" : `<span class="membro-cert sem">Certificados em breve</span>`);
+    const funcao = [m.funcao, m.clube].filter(Boolean).map(esc).join(" · ");
+    return `<article class="membro">
+      <div class="membro-lado"><h3>${esc(m.nome)}</h3><span class="membro-funcao">${funcao}</span>${foto}</div>
+      <div class="membro-texto"><p>${esc(m.bio) || "Biografia em breve."}</p>${certs.length ? `<p><b>Certificações:</b> ${certs.map(esc).join(" · ")}</p>` : ""}${cert}</div>
+    </article>`;
+  }).join("");
+  anima(eq);
+}).catch(avisaErro);
+
+/* ---------- PREÇÁRIO (página aulas.html) ---------- */
+const tabelaPrecos = document.getElementById("tabelaPrecos");
+if (tabelaPrecos) lerDados("precario").then(d => {
+  const CORES = { vermelho: "var(--vermelho)", "navy-700": "var(--navy-700)", verde: "var(--verde)", amarelo: "var(--amarelo)" };
+  tabelaPrecos.innerHTML = (d.grupos || []).map(g => `<div class="grupo-p rv" style="--c:${CORES[g.cor] || CORES.vermelho}">
+      <h3>${esc(g.titulo)}</h3>${g.nota ? `<p class="nota-p">${esc(g.nota)}</p>` : ""}
+      ${(g.itens || []).map(it => {
+        const sub = [it.descricao, it.duracao].filter(Boolean).map(esc).join(" · ");
+        const preco = String(it.preco || "").trim();
+        return `<div class="linha-p"><div><b>${esc(it.nome)}</b>${sub ? `<span>${sub}</span>` : ""}</div><div class="dir"><b class="pv${/^gr[aá]tis$/i.test(preco) ? " gratis" : ""}">${esc(preco)}</b>${it.unidade ? `<span>${esc(it.unidade)}</span>` : ""}</div></div>`;
+      }).join("")}
+    </div>`).join("");
+  anima(tabelaPrecos);
+}).catch(avisaErro);
+
+/* ---------- NOTÍCIAS (noticias.html, página inicial e artigo.html?id=...) ---------- */
+const CATEGORIAS = { escola: "Notícias da escola", resultados: "Resultados", dicas: "Dicas de treino", entrevistas: "Entrevista" };
+const idNoticia = n => n.id || slug(n.titulo);
+const urlNoticia = n => `artigo.html?id=${encodeURIComponent(idNoticia(n))}`;
+const imgCapa = (n, lazy = true) => n.capa
+  ? `<img${lazy ? ' loading="lazy"' : ""} src="${esc(caminho(n.capa, "imagens/noticias/"))}" alt="${esc(n.capa_alt)}"${n.capa_posicao ? ` style="object-position:${esc(n.capa_posicao)}"` : ""}>` : "";
+const metaCartao = n => `<span class="cat">${esc(CATEGORIAS[n.categoria] || n.categoria)}</span><span>${dataCurta(n.data)}</span>`;
+const cartaoNoticia = (n, comResumo = true) => `<a class="art" href="${urlNoticia(n)}" data-cat-artigo="${esc(n.categoria)}">
+    ${imgCapa(n)}
+    <div class="corpo">
+      <div class="art-meta">${metaCartao(n)}</div>
+      <h3>${esc(n.titulo)}</h3>
+      ${comResumo ? `<p>${esc(n.resumo)}</p>` : ""}
+      <span class="ler">Ler mais →</span>
+    </div>
+  </a>`;
+/* as mais recentes primeiro; as que ainda não têm data ficam no fim */
+const ordenaNoticias = lista => lista.map((n, i) => [n, i]).sort(([a, i], [b, j]) =>
+  (lerData(b.data) || 0) - (lerData(a.data) || 0) || i - j).map(([n]) => n);
+
+const listaNoticias = document.getElementById("listaNoticias");
+const artRecentes = document.getElementById("artRecentes");
+const artCorpo = document.getElementById("artCorpo");
+if (listaNoticias || artRecentes || artCorpo) lerDados("noticias").then(d => {
+  const todas = ordenaNoticias(d.noticias || []);
+
+  if (listaNoticias) {
+    const [destaque, ...resto] = todas;
+    listaNoticias.innerHTML = destaque ? `<a class="art-destaque" href="${urlNoticia(destaque)}" data-cat-artigo="${esc(destaque.categoria)}">
+      ${imgCapa(destaque)}
+      <div class="corpo">
+        <div class="art-meta"><span class="cat novo">Mais recente</span>${metaCartao(destaque)}</div>
+        <h2>${esc(destaque.titulo)}</h2>
+        <p>${esc(destaque.resumo)}</p>
+        <span class="ler">Ler artigo →</span>
+      </div>
+    </a>
+    <div class="art-grid" style="margin-top:24px">${resto.map(n => cartaoNoticia(n)).join("")}</div>` : "";
+    /* se um filtro já estiver escolhido, aplica-o às notícias acabadas de chegar */
+    document.querySelector('.filtro[aria-pressed="true"]')?.click();
+    anima(listaNoticias);
+  }
+
+  if (artRecentes) {
+    artRecentes.innerHTML = todas.slice(0, 3).map(n => cartaoNoticia(n)).join("");
+    anima(artRecentes);
+  }
+
+  if (artCorpo) {
+    const id = new URLSearchParams(location.search).get("id");
+    const n = todas.find(x => idNoticia(x) === id);
+    if (!n) {
+      document.getElementById("artTitulo").textContent = "Notícia não encontrada";
+      artCorpo.insertAdjacentHTML("afterbegin", `<p class="intro">Esta notícia já não existe ou o endereço está incompleto.</p>`);
+      document.getElementById("artCta").remove();
+      document.getElementById("artMais").remove();
+      return;
+    }
+    const cat = esc(CATEGORIAS[n.categoria] || n.categoria);
+    document.title = `${n.titulo} · EFTO`;
+    document.querySelector('meta[name="description"]')?.setAttribute("content", n.descricao || n.resumo || "");
+    document.getElementById("artMigalha").innerHTML = cat;
+    document.getElementById("artCat").innerHTML = cat;
+    document.getElementById("artTitulo").textContent = n.titulo;
+    const minutos = Math.max(1, Math.ceil(String(n.texto || "").split(/\s+/).length / 120));
+    document.getElementById("artMeta").textContent = [dataLonga(n.data), n.autor ? `Por ${n.autor}` : "", `${minutos} min de leitura`].filter(Boolean).join(" · ");
+    const capa = document.getElementById("artCapa");
+    if (n.capa) capa.innerHTML = imgCapa(n, false); else capa.remove();
+
+    /* galeria de fotos da notícia (usa o mesmo visualizador da Galeria) */
+    const fotos = (n.galeria || []).map(g => typeof g === "string" ? { foto: g } : g).filter(g => g && g.foto);
+    const galeria = fotos.length ? `<div class="gal art-gal">${fotos.map((g, i) => `<button type="button" data-i="${i}" aria-label="Ampliar fotografia ${i + 1}"><img loading="lazy" src="${esc(caminho(g.foto, "imagens/noticias/"))}" alt="${esc(g.legenda || `Fotografia ${i + 1} da notícia`)}"></button>`).join("")}</div>` : "";
+    artCorpo.insertAdjacentHTML("afterbegin", (n.provisorio ? `<p class="provisorio">Texto provisório — substituir pelo artigo final</p>\n` : "") + md(n.texto) + galeria);
+    const artGal = artCorpo.querySelector(".art-gal");
+    if (artGal) ligaVisualizador(artGal, fotos.map(g => caminho(g.foto, "imagens/noticias/")));
+
+    /* caixa final ("Quer experimentar?") — se ficar vazia no painel, usa a da aula experimental */
+    const cta = document.getElementById("artCta");
+    const ctaLink = caminho(n.cta_link || "contactos.html#form");
+    cta.innerHTML = `<p>${linhaMd(n.cta_texto || "**Quer experimentar?** Marque uma aula experimental: um treinador acompanha-o do primeiro ao último disparo.")}</p>
+      <a href="${esc(ctaLink)}"${externo(ctaLink)} class="btn btn-pri">${esc(n.cta_botao || "Marcar aula →")}</a>`;
+
+    /* "Também pode gostar": as 2 notícias mais recentes, sem contar esta */
+    const outras = todas.filter(x => x !== n).slice(0, 2);
+    const mais = document.getElementById("artMais");
+    if (outras.length) { mais.querySelector(".art-grid").innerHTML = outras.map(x => cartaoNoticia(x, false)).join(""); anima(mais); }
+    else mais.remove();
+    if (typeof atualizaPartilha === "function" && partilha) atualizaPartilha();
+  }
+}).catch(avisaErro);
+
+/* ---------- PROVAS / CALENDÁRIO (página eventos.html) ---------- */
+const provasLista = document.getElementById("provasLista");
+if (provasLista) lerDados("provas").then(d => {
+  const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+  const provas = (d.provas || []).filter(p => p && p.nome);
+  const tempo = p => (lerData(p.data) || new Date(0)).getTime();
+  const proximas = provas.filter(p => tempo(p) >= hoje).sort((a, b) => tempo(a) - tempo(b) || hora(a.hora_inicio).localeCompare(hora(b.hora_inicio)));
+  const passadas = provas.filter(p => tempo(p) < hoje).sort((a, b) => tempo(b) - tempo(a));
+  const tipoFicheiro = f => /\.pdf$/i.test(f) ? "PDF" : /\.(xlsx?|csv|ods)$/i.test(f) ? "Excel" : "ficheiro";
+  const linha = (p, futura) => {
+    const dt = lerData(p.data);
+    const horas = [hora(p.hora_inicio), hora(p.hora_fim)].filter(Boolean).join(" – ");
+    const disc = (p.disciplinas || []).filter(Boolean);
+    const img = caminho(p.imagem, "imagens/eventos/") || "imagens/eventos/provas-inband.webp";
+    const direto = caminho(p.transmissao), res = caminho(p.resultados, "ficheiros/resultados/");
+    const botoes = (direto ? `<a class="btn btn-pri" href="${esc(direto)}" target="_blank" rel="noopener">${futura ? "Ver em direto" : "Ver transmissão"} ↗</a>` : "")
+                 + (res ? `<a class="btn btn-esc" href="${esc(res)}" target="_blank" rel="noopener">Resultados (${tipoFicheiro(res)}) ↓</a>` : "");
+    return `<article class="ev-linha" id="${esc(slug(p.nome + "-" + (p.data || "")))}">
+      <img loading="lazy" src="${esc(img)}" alt="${esc(p.imagem_alt)}">
+      <div class="corpo">
+        <div class="data">${dt ? `${DIAS[dt.getDay()]}, ${dataLonga(p.data)}` : ""}${horas ? ` · ${horas}` : ""}</div>
+        <span class="tag">${esc(disc.join(" · ") || "Prova")}</span>
+        <h3>${esc(p.nome)}</h3>
+        ${p.descricao ? `<p>${esc(p.descricao)}</p>` : ""}
+        ${p.local ? `<p><b>Local:</b> ${esc(p.local)}</p>` : ""}
+        ${botoes ? `<div class="acoes ev-acoes">${botoes}</div>` : ""}
+      </div>
+    </article>`;
+  };
+  document.getElementById("provasVazio").hidden = proximas.length > 0;
+  provasLista.hidden = !proximas.length;
+  provasLista.innerHTML = proximas.map(p => linha(p, true)).join("");
+  const ant = document.getElementById("provasAnteriores");
+  ant.hidden = !passadas.length;
+  ant.querySelector(".ev-lista").innerHTML = passadas.map(p => linha(p, false)).join("");
+  anima(provasLista); anima(ant);
+  if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+}).catch(avisaErro);

@@ -919,3 +919,13 @@ tr.nao td.c-nome b{color:#7d8595}
 a.parc:hover{background:#fff;box-shadow:0 10px 24px -12px rgba(0,0,0,.6)}
 a.parc:focus-visible{outline:3px solid var(--amarelo);outline-offset:3px}
 @media (max-width:560px){.parc-lista{grid-template-columns:1fr 1fr;gap:10px}.parc:not(.parc-vazio){height:80px;padding:12px 14px}.parc img{max-height:48px}}
+
+/* ---------- Conteúdo do painel (/admin) ---------- */
+.ev-linha .corpo p+p{margin-top:10px}
+.ev-acoes{margin-top:24px}
+.ev-acoes .btn{padding:13px 20px;font-size:1.05rem}
+#provasAnteriores{margin-top:90px}
+#provasAnteriores[hidden]{display:none}
+#provasAnteriores .ev-lista{margin-top:30px}
+.art-corpo .art-gal{columns:3 200px;margin:40px 0}
+.art-corpo ul,.art-corpo ol{color:#3d475a;margin:0 0 20px 1.3em}

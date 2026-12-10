@@ -1,0 +1,8 @@
+{
+  "parcerias": [
+    { "nome": "INBAND Iberia", "logo": "imagens/parceiros/inband.webp", "link": "https://www.inband.pt/", "descricao": "" },
+    { "nome": "SCATT", "logo": "imagens/parceiros/scatt.webp", "link": "https://www.scatt.com/", "descricao": "" },
+    { "nome": "Rifle Ammunition", "logo": "imagens/parceiros/rifle.webp", "link": "https://www.rifle.ind.br/", "descricao": "" },
+    { "nome": "BigMan Nutrition", "logo": "imagens/parceiros/bigman.webp", "link": "https://www.bigman.es/", "descricao": "" }
+  ]
+}

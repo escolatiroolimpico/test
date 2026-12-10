@@ -9,7 +9,7 @@
 <link rel="icon" href="imagens/logos/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=30">
+<link rel="stylesheet" href="css/estilo.css?v=31">
 </head>
 <body>
 
@@ -25,11 +25,19 @@
 
 <section class="sec">
   <div class="wrap">
-    <div class="ev-vazio rv">
+    <!-- PROVAS: vêm de dados/provas.json (mude-as no painel /admin).
+         Esta caixa só aparece quando não há provas marcadas para hoje ou para o futuro. -->
+    <div class="ev-vazio rv" id="provasVazio">
       <span class="tag">Agenda</span>
       <h2>De momento não há eventos agendados</h2>
       <p>Estamos a preparar as próximas provas e atividades. Acompanhe a EFTO no Instagram para saber as novidades em primeira mão.</p>
       <a class="btn btn-pri" href="https://www.instagram.com/escolatiroolimpico/" target="_blank" rel="noopener">Seguir no Instagram</a>
+    </div>
+
+    <div class="ev-lista" id="provasLista" hidden></div>
+    <div id="provasAnteriores" hidden>
+      <h2 class="ev-ant">Provas anteriores</h2>
+      <div class="ev-lista"></div>
     </div>
 
     <!-- EVENTOS GUARDADOS (escondidos). Quando houver eventos novos:
@@ -66,6 +74,6 @@
   </div>
 </section>
 
-<script src="js/site.js?v=18"></script>
+<script src="js/site.js?v=19"></script>
 </body>
 </html>

@@ -1,0 +1,32 @@
+{
+  "grupos": [
+    {
+      "titulo": "Escola de Tiro",
+      "nota": "Aulas com treinador · 1h30 cada",
+      "cor": "vermelho",
+      "itens": [
+        { "nome": "Aula experimental", "descricao": "A primeira aula", "duracao": "", "preco": "Grátis", "unidade": "" },
+        { "nome": "2 aulas por semana", "descricao": "Segunda e quarta-feira", "duracao": "", "preco": "75 €", "unidade": "por mês" },
+        { "nome": "1 aula por semana", "descricao": "Segunda ou quarta-feira", "duracao": "", "preco": "50 €", "unidade": "por mês" }
+      ]
+    },
+    {
+      "titulo": "Carreira de Tiro",
+      "nota": "Com equipamento próprio",
+      "cor": "navy-700",
+      "itens": [
+        { "nome": "Alvo eletrónico", "descricao": "", "duracao": "", "preco": "8 €", "unidade": "por sessão" },
+        { "nome": "Alvo em papel", "descricao": "", "duracao": "", "preco": "6 €", "unidade": "por sessão" }
+      ]
+    },
+    {
+      "titulo": "Aluguer de equipamento",
+      "nota": "Para quem não tem arma própria",
+      "cor": "verde",
+      "itens": [
+        { "nome": "Carabina", "descricao": "", "duracao": "", "preco": "10 €", "unidade": "por sessão" },
+        { "nome": "Pistola", "descricao": "", "duracao": "", "preco": "7,50 €", "unidade": "por sessão" }
+      ]
+    }
+  ]
+}

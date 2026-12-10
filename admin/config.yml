@@ -1,0 +1,281 @@
+# =========================================================
+# PAINEL DA EFTO (Sveltia CMS) — definições
+# Cada "Guardar" no painel faz um commit no GitHub e o GitHub Pages atualiza o site em 1-2 minutos.
+# AO MUDAR PARA escolatiroolimpico.pt: trocar site_url e display_url (ver COMO-USAR-O-PAINEL.md).
+# =========================================================
+
+backend:
+  name: github
+  repo: escolatiroolimpico/test
+  branch: main
+  auth_methods: [token]   # entrar só com o token pessoal do GitHub (não precisa de servidor de login)
+  commit_messages:
+    create: "Painel: cria {{slug}}"
+    update: "Painel: atualiza {{slug}}"
+    delete: "Painel: apaga {{slug}}"
+    uploadMedia: "Painel: carrega {{path}}"
+    deleteMedia: "Painel: apaga {{path}}"
+
+site_url: https://escolatiroolimpico.github.io/test/
+display_url: https://escolatiroolimpico.github.io/test/
+logo:
+  src: ../imagens/logos/logo.webp
+
+# Fotos e ficheiros carregados pelo painel
+media_folder: imagens/painel
+public_folder: /imagens/painel
+
+media_libraries:
+  default:
+    config:
+      slugify_filename: true      # "Foto Prova 1.JPG" passa a "foto-prova-1.webp"
+      max_file_size: 15000000     # 15 MB no máximo por ficheiro
+      transformations:
+        raster_image:             # fotos (jpg, png, heic…) são convertidas no navegador antes de enviar
+          format: webp
+          quality: 80
+          width: 2000             # no máximo 2000 px de largura/altura (nunca aumenta)
+          height: 2000
+
+collections:
+  - name: conteudo
+    label: Conteúdo do site
+    description: Notícias, provas, equipa, preçário e parcerias. Depois de mudar, carregue em "Save" para publicar.
+    files:
+
+      # ---------------------------------------------------- NOTÍCIAS
+      - name: noticias
+        label: Notícias
+        file: dados/noticias.json
+        fields:
+          - name: noticias
+            label: Notícias
+            label_singular: notícia
+            widget: list
+            add_to_top: true
+            collapsed: true
+            summary: "{{fields.titulo}} ({{fields.data}})"
+            hint: "No site aparecem pela data: a mais recente fica em destaque."
+            fields:
+              - { name: titulo, label: Título, widget: string }
+              - name: data
+                label: Data
+                widget: datetime
+                type: date
+                required: false
+                hint: "Preencha sempre nas notícias novas (é a data que aparece e que define a ordem)."
+              - name: categoria
+                label: Categoria
+                widget: select
+                default: escola
+                options:
+                  - { label: "Notícias da escola", value: escola }
+                  - { label: "Resultados", value: resultados }
+                  - { label: "Dicas de treino", value: dicas }
+                  - { label: "Entrevista", value: entrevistas }
+              - name: capa
+                label: Imagem de capa
+                widget: image
+                required: false
+              - name: capa_alt
+                label: Descrição da imagem de capa
+                widget: string
+                required: false
+                hint: "O que se vê na foto, numa frase (ajuda quem não vê e o Google)."
+              - name: resumo
+                label: Resumo
+                widget: text
+                hint: "1 ou 2 frases. Aparece no cartão da notícia (página Notícias e página inicial)."
+              - name: texto
+                label: Texto
+                widget: markdown
+                hint: "O 1.º parágrafo fica em destaque. Use Heading 2 para subtítulos e Quote para citações (última linha a começar por — é o autor)."
+              - name: galeria
+                label: Galeria de fotos
+                label_singular: foto
+                widget: list
+                required: false
+                summary: "{{fields.legenda}}"
+                fields:
+                  - { name: foto, label: Foto, widget: image }
+                  - { name: legenda, label: "Descrição da foto", widget: string, required: false }
+              - name: autor
+                label: Autor
+                widget: string
+                required: false
+              - name: id
+                label: Endereço da notícia
+                widget: string
+                required: false
+                pattern: ['^[a-z0-9-]*$', 'Só letras minúsculas sem acentos, números e hífens (ex.: visita-madeira).']
+                hint: "Opcional. Fica no link: artigo.html?id=… Se ficar vazio, é feito a partir do título. Não mude depois de publicar (o link antigo deixa de funcionar)."
+              - name: descricao
+                label: Descrição para o Google
+                widget: text
+                required: false
+                hint: "Opcional. Se ficar vazio usa o resumo."
+              - name: capa_posicao
+                label: Enquadramento da capa
+                widget: string
+                required: false
+                hint: "Opcional. Que parte da foto fica visível quando é cortada, ex.: center 30% (mostra mais a parte de cima)."
+              - name: cta_texto
+                label: "Caixa final — texto"
+                widget: string
+                required: false
+                hint: "Opcional. Ex.: **O seu clube quer visitar a EFTO?** Fale connosco… Vazio = convite para a aula experimental."
+              - { name: cta_botao, label: "Caixa final — texto do botão", widget: string, required: false, hint: "Ex.: Contactar →" }
+              - { name: cta_link, label: "Caixa final — link do botão", widget: string, required: false, hint: "Ex.: contactos.html#form" }
+              - name: provisorio
+                label: Texto provisório
+                widget: boolean
+                default: false
+                required: false
+                hint: "Ligado = mostra o aviso «Texto provisório» no topo do artigo."
+
+      # ---------------------------------------------------- PROVAS / CALENDÁRIO
+      - name: provas
+        label: Provas / Calendário
+        file: dados/provas.json
+        fields:
+          - name: provas
+            label: Provas
+            label_singular: prova
+            widget: list
+            add_to_top: true
+            collapsed: true
+            required: false
+            summary: "{{fields.data}} · {{fields.nome}}"
+            hint: "As provas de hoje e futuras aparecem em cima, na página Eventos; as já passadas em «Provas anteriores»."
+            fields:
+              - { name: nome, label: Nome da prova, widget: string }
+              - { name: data, label: Data, widget: datetime, type: date }
+              - name: hora_inicio
+                label: Hora de início
+                widget: string
+                required: false
+                pattern: ['^([01]?\d|2[0-3]):[0-5]\d$', 'Escreva a hora assim: 09:30']
+              - name: hora_fim
+                label: Hora de fim
+                widget: string
+                required: false
+                pattern: ['^([01]?\d|2[0-3]):[0-5]\d$', 'Escreva a hora assim: 13:00']
+              - name: local
+                label: Local
+                widget: string
+                required: false
+                default: "EFTO — Rua Ferreira Soares, 58, Almada"
+              - name: disciplinas
+                label: Disciplina
+                widget: select
+                multiple: true
+                required: false
+                options:
+                  - "Pistola 10 m"
+                  - "Carabina 10 m"
+                  - "Pistola"
+                  - "Carabina"
+              - name: transmissao
+                label: Link da transmissão em direto
+                widget: string
+                required: false
+                pattern: ['^(https?://\S+)?$', 'Cole o link completo, a começar por https://']
+                hint: "Ex.: o link do direto no YouTube. Aparece o botão «Ver em direto»."
+              - name: resultados
+                label: Resultados (PDF ou Excel)
+                widget: file
+                required: false
+                accept: ".pdf,.xls,.xlsx,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                media_folder: /ficheiros/resultados
+                public_folder: /ficheiros/resultados
+                hint: "Aparece o botão «Resultados»."
+              - { name: descricao, label: Descrição, widget: text, required: false }
+              - name: imagem
+                label: Imagem
+                widget: image
+                required: false
+                hint: "Opcional. Sem imagem, usa a foto dos alvos eletrónicos."
+              - { name: imagem_alt, label: Descrição da imagem, widget: string, required: false }
+
+      # ---------------------------------------------------- EQUIPA
+      - name: equipa
+        label: Equipa
+        file: dados/equipa.json
+        fields:
+          - name: equipa
+            label: Equipa
+            label_singular: pessoa
+            widget: list
+            collapsed: true
+            summary: "{{fields.nome}} — {{fields.funcao}}"
+            hint: "A ordem aqui é a ordem no site (arraste para mudar)."
+            fields:
+              - { name: nome, label: Nome, widget: string }
+              - { name: funcao, label: Função, widget: string }
+              - { name: clube, label: Clube, widget: string, required: false }
+              - { name: foto, label: Fotografia, widget: image, required: false, hint: "Vertical (4:5) fica melhor. Sem foto, aparecem as iniciais." }
+              - { name: bio, label: Biografia, widget: text, required: false }
+              - name: certificacoes
+                label: Certificações
+                label_singular: certificação
+                widget: list
+                required: false
+                field: { name: nome, label: Certificação, widget: string }
+              - name: certificados
+                label: Certificados (ficheiro ou link)
+                widget: file
+                required: false
+                hint: "Opcional. PDF com os certificados. Aparece «Ver certificados →»."
+
+      # ---------------------------------------------------- PREÇÁRIO
+      - name: precario
+        label: Preçário
+        file: dados/precario.json
+        fields:
+          - name: grupos
+            label: Grupos de preços
+            label_singular: grupo
+            widget: list
+            collapsed: true
+            summary: "{{fields.titulo}}"
+            fields:
+              - { name: titulo, label: Nome do grupo, widget: string, hint: "Ex.: Escola de Tiro" }
+              - { name: nota, label: Nota por baixo do nome, widget: string, required: false, hint: "Ex.: Aulas com treinador · 1h30 cada" }
+              - name: cor
+                label: Cor
+                widget: select
+                default: vermelho
+                options:
+                  - { label: Vermelho, value: vermelho }
+                  - { label: Azul-escuro, value: navy-700 }
+                  - { label: Verde, value: verde }
+                  - { label: Amarelo, value: amarelo }
+              - name: itens
+                label: Cursos / aulas
+                label_singular: curso ou aula
+                widget: list
+                summary: "{{fields.nome}} — {{fields.preco}}"
+                fields:
+                  - { name: nome, label: Nome do curso ou aula, widget: string }
+                  - { name: preco, label: Preço, widget: string, hint: "Escreva como deve aparecer, ex.: 75 € · 7,50 € · Grátis" }
+                  - { name: unidade, label: "Por… (ex.: por mês, por sessão)", widget: string, required: false }
+                  - { name: descricao, label: Descrição, widget: string, required: false }
+                  - { name: duracao, label: Duração, widget: string, required: false, hint: "Ex.: 1h30" }
+
+      # ---------------------------------------------------- PARCERIAS
+      - name: parcerias
+        label: Parcerias
+        file: dados/parcerias.json
+        fields:
+          - name: parcerias
+            label: Parcerias
+            label_singular: parceiro
+            widget: list
+            collapsed: true
+            summary: "{{fields.nome}}"
+            hint: "Aparecem no rodapé de todas as páginas, por esta ordem."
+            fields:
+              - { name: nome, label: Nome, widget: string }
+              - { name: logo, label: Logótipo, widget: image, required: false }
+              - { name: link, label: Link, widget: string, required: false, hint: "Ex.: https://www.inband.pt/" }
+              - { name: descricao, label: Pequena descrição, widget: text, required: false, hint: "Aparece ao passar o rato sobre o logótipo." }

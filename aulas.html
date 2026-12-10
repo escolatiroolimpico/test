@@ -9,7 +9,7 @@
 <link rel="icon" href="imagens/logos/logo.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800;900&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilo.css?v=30">
+<link rel="stylesheet" href="css/estilo.css?v=31">
 </head>
 <body>
 
@@ -45,34 +45,14 @@
   </div>
 </section>
 
-<!-- PREÇÁRIO — para mudar um valor, altere o número dentro de <b class="pv"> -->
+<!-- PREÇÁRIO — os preços vêm de dados/precario.json (mude-os no painel /admin) -->
 <section class="sec" id="precario">
   <div class="wrap">
     <div>
       <span class="etiqueta">Preçário</span>
       <h2>Quanto custa</h2>
     </div>
-    <div class="tabela-precos">
-      <div class="grupo-p rv" style="--c:var(--vermelho)">
-        <h3>Escola de Tiro</h3>
-        <p class="nota-p">Aulas com treinador · 1h30 cada</p>
-        <div class="linha-p"><div><b>Aula experimental</b><span>A primeira aula</span></div><div class="dir"><b class="pv gratis">Grátis</b></div></div>
-        <div class="linha-p"><div><b>2 aulas por semana</b><span>Segunda e quarta-feira</span></div><div class="dir"><b class="pv">75 €</b><span>por mês</span></div></div>
-        <div class="linha-p"><div><b>1 aula por semana</b><span>Segunda ou quarta-feira</span></div><div class="dir"><b class="pv">50 €</b><span>por mês</span></div></div>
-      </div>
-      <div class="grupo-p rv" style="--c:var(--navy-700)">
-        <h3>Carreira de Tiro</h3>
-        <p class="nota-p">Com equipamento próprio</p>
-        <div class="linha-p"><div><b>Alvo eletrónico</b></div><div class="dir"><b class="pv">8 €</b><span>por sessão</span></div></div>
-        <div class="linha-p"><div><b>Alvo em papel</b></div><div class="dir"><b class="pv">6 €</b><span>por sessão</span></div></div>
-      </div>
-      <div class="grupo-p rv" style="--c:var(--verde)">
-        <h3>Aluguer de equipamento</h3>
-        <p class="nota-p">Para quem não tem arma própria</p>
-        <div class="linha-p"><div><b>Carabina</b></div><div class="dir"><b class="pv">10 €</b><span>por sessão</span></div></div>
-        <div class="linha-p"><div><b>Pistola</b></div><div class="dir"><b class="pv">7,50 €</b><span>por sessão</span></div></div>
-      </div>
-    </div>
+    <div class="tabela-precos" id="tabelaPrecos"></div>
     <div class="preco-nota">
       <p><b>A primeira aula experimental é gratuita.</b> Valores sujeitos a alteração.</p>
       <div class="acoes">
@@ -109,6 +89,6 @@
   </div>
 </section>
 
-<script src="js/site.js?v=18"></script>
+<script src="js/site.js?v=19"></script>
 </body>
 </html>
