@@ -630,6 +630,7 @@ if (listaNoticias || artRecentes || artCorpo) lerDados("noticias").then(d => {
     const n = todas.find(x => idNoticia(x) === id);
     if (!n) {
       document.getElementById("artTitulo").textContent = "Notícia não encontrada";
+      document.head.insertAdjacentHTML("beforeend", '<meta name="robots" content="noindex">');
       artCorpo.insertAdjacentHTML("afterbegin", `<p class="intro">Esta notícia já não existe ou o endereço está incompleto.</p>`);
       document.getElementById("artCta").remove();
       document.getElementById("artMais").remove();
@@ -638,6 +639,10 @@ if (listaNoticias || artRecentes || artCorpo) lerDados("noticias").then(d => {
     const cat = esc(CATEGORIAS[n.categoria] || n.categoria);
     document.title = `${n.titulo} · EFTO`;
     document.querySelector('meta[name="description"]')?.setAttribute("content", n.descricao || n.resumo || "");
+    /* para o Google: o endereço oficial desta notícia */
+    const canon = document.createElement("link");
+    canon.rel = "canonical"; canon.href = `https://escolatiroolimpico.pt/artigo.html?id=${encodeURIComponent(id)}`;
+    document.head.append(canon);
     document.getElementById("artMigalha").innerHTML = cat;
     document.getElementById("artCat").innerHTML = cat;
     document.getElementById("artTitulo").textContent = n.titulo;
