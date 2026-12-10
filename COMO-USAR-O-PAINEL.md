@@ -1,6 +1,7 @@
 # Como usar o painel do site da EFTO
 
-**Endereço do painel:** https://escolatiroolimpico.github.io/test/admin/
+**Site:** https://escolatiroolimpico.pt
+**Endereço do painel:** https://escolatiroolimpico.pt/admin/
 
 O painel muda os textos e as fotos do site sem mexer em código. Quando carrega em **Guardar**,
 o painel grava a alteração no GitHub e o site atualiza-se sozinho em **1 a 3 minutos**.
@@ -24,7 +25,7 @@ O token é uma "chave" que deixa o painel gravar no site. Trate-o como uma palav
 
 ## 2. Entrar no painel
 
-1. Abra https://escolatiroolimpico.github.io/test/admin/
+1. Abra https://escolatiroolimpico.pt/admin/
 2. Carregue em **Iniciar sessão com token de acesso**.
 3. Cole o token e confirme.
 
@@ -78,16 +79,15 @@ Funcionam da mesma maneira: abra a secção, mude o que quiser, carregue em **Gu
 
 ---
 
-## Quando mudar para escolatiroolimpico.pt
+## O domínio escolatiroolimpico.pt (ligado a 10/12/2026)
 
-Peça ao Claude para fazer estes passos. Ficam aqui para referência:
-
-1. **Para onde vai o site.** O painel grava no repositório `escolatiroolimpico/test`.
-   - Se o domínio for ligado a este mesmo repositório (ficheiro `CNAME` + DNS na Amen),
-     o painel continua igual e passa a ficar em **https://escolatiroolimpico.pt/admin/**.
-     Em `admin/config.yml` trocar `site_url` e `display_url` para `https://escolatiroolimpico.pt/`.
-   - Se o site passar para **outro repositório**, trocar também `repo:` em `admin/config.yml`
-     e criar um **token novo** para esse repositório (o atual só dá acesso ao `test`).
-2. **Formulário de contactos (FormSubmit):** no 1.º pedido feito no domínio novo chega um email
-   "Activate FormSubmit". É preciso carregar em ativar outra vez.
-3. **Nada mais muda.** As fotos e os links das notícias funcionam nos dois endereços.
+- O site está no GitHub Pages, no repositório `escolatiroolimpico/test`, com o domínio **escolatiroolimpico.pt**
+  (ficheiro `CNAME`). O endereço antigo escolatiroolimpico.github.io/test passa sozinho para o novo.
+- **DNS na Amen:** `escolatiroolimpico.pt` aponta para os 4 endereços do GitHub
+  (185.199.108.153, .109.153, .110.153, .111.153) e `www` para `escolatiroolimpico.github.io`.
+  Os registos do **email** (MX, SPF, DMARC, autodiscover, mail, smtp, webmail…) **não foram mexidos — não os apague.**
+- O domínio está **verificado** no GitHub (registo TXT `_github-pages-challenge-escolatiroolimpico`).
+  Não apague esse registo: impede que outra pessoa use o domínio no GitHub.
+- **Token:** o navegador guarda o token por endereço. No endereço novo do painel tem de o colar outra vez (uma vez só).
+- **Formulário de contactos (FormSubmit):** no 1.º pedido feito em escolatiroolimpico.pt chega à caixa da escola
+  um email "Activate FormSubmit". Carregue em ativar — sem isso os pedidos do domínio novo não chegam.

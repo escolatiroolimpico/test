@@ -1,7 +1,7 @@
 # =========================================================
 # PAINEL DA EFTO (Sveltia CMS) — definições
 # Cada "Guardar" no painel faz um commit no GitHub e o GitHub Pages atualiza o site em 1-2 minutos.
-# AO MUDAR PARA escolatiroolimpico.pt: trocar site_url e display_url (ver COMO-USAR-O-PAINEL.md).
+# Site em https://escolatiroolimpico.pt (domínio ligado a 10/12/2026; o repositório continua a ser escolatiroolimpico/test).
 # =========================================================
 
 backend:
@@ -16,8 +16,8 @@ backend:
     uploadMedia: "Painel: carrega {{path}}"
     deleteMedia: "Painel: apaga {{path}}"
 
-site_url: https://escolatiroolimpico.github.io/test/
-display_url: https://escolatiroolimpico.github.io/test/
+site_url: https://escolatiroolimpico.pt/
+display_url: https://escolatiroolimpico.pt/
 logo:
   src: ../imagens/logos/logo.webp
 
