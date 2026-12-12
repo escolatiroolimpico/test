@@ -29,6 +29,26 @@ const GALERIA = [
   "01.webp","02.webp","03.webp","04.webp","05.webp","06.webp","07.webp","08.webp",
   "09.webp","10.webp","11.webp","12.webp","13.webp","14.webp","15.webp","16.webp",
 ];
+/* Descrição de cada foto (para quem usa leitor de ecrã e para o Google Imagens).
+   Ao juntar uma foto nova, escreve aqui "nome-do-ficheiro": "o que se vê na foto". */
+const GALERIA_TEXTOS = {
+  "01.webp": "Postos de tiro da carreira de 10 m da EFTO, em Almada",
+  "02.webp": "Atiradora de pistola 10 m a apontar ao alvo, com a treinadora ao lado",
+  "03.webp": "Jovens atletas da escola de tiro olímpico no pódio, em frente ao painel da EFTO",
+  "04.webp": "Alvos eletrónicos numerados da carreira de tiro de 10 m",
+  "05.webp": "Atleta de carabina 10 m sorri e faz polegar para cima no posto de tiro",
+  "06.webp": "Atleta da EFTO sorridente em frente ao painel da escola",
+  "07.webp": "Vista da carreira de tiro da EFTO com os postos e as cadeiras do público",
+  "08.webp": "Crianças da escola de tiro olímpico em frente ao painel da EFTO",
+  "09.webp": "Postos de tiro com mesas e monitores da carreira de 10 m",
+  "10.webp": "Atleta com troféu em frente ao painel Tiro Olímpico da EFTO",
+  "11.webp": "Alvos eletrónicos de 10 m, postos 13 a 16",
+  "12.webp": "Pódio de jovens atiradores com troféus numa prova na EFTO",
+  "13.webp": "Atletas e público durante uma prova de tiro olímpico na EFTO",
+  "14.webp": "Árbitros e atletas no dia de prova na carreira de tiro da EFTO",
+  "15.webp": "Atiradores de pistola 10 m em prova na carreira da EFTO",
+  "16.webp": "Carreira de tiro de 10 m da Escola de Formação de Tiro Olímpico",
+};
 
 /* ---------- Contactos (usados no rodapé e no botão WhatsApp) ---------- */
 const TELEFONE = "+351 937 693 022";
@@ -95,7 +115,7 @@ ${semCta ? "" : `<section class="cta"><div class="wrap"><h2>Pronto para o<br>pri
         <li class="ic-linha">${ic('<path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>')}<a href="${MAPS}" target="_blank" rel="noopener">${MORADA}</a></li>
       </ul></div>
     </div>
-    <div class="rod-fim"><span>© ${new Date().getFullYear()} EFTO — Escola de Formação de Tiro Olímpico</span><span><a href="https://www.livroreclamacoes.pt/Inicio/" target="_blank" rel="noopener">Livro de Reclamações</a> · <a href="privacidade.html">Privacidade e cookies</a> · <button type="button" class="link-btn" id="abrirCookies">Definições de cookies</button></span></div>
+    <div class="rod-fim"><span>© ${new Date().getFullYear()} EFTO — Escola de Formação de Tiro Olímpico</span><span><a href="https://www.livroreclamacoes.pt/Inicio/" target="_blank" rel="noopener">Livro de Reclamações</a> · <a href="privacidade.html">Privacidade e cookies</a> · <a href="privacidade.html#litigios">Resolução de litígios</a></span></div>
   </div>
 </footer>
 <nav class="barra-tel" aria-label="Ações rápidas">
@@ -195,7 +215,7 @@ if (gal) {
   const fotos = GALERIA;
   const limite = +gal.dataset.limite || fotos.length;
   const mini = gal.classList.contains("gal-mini");
-  gal.innerHTML = fotos.slice(0, limite).map((f, i) => `<button data-i="${i}" class="rv" aria-label="Ampliar fotografia ${i + 1}"><img loading="lazy" src="imagens/galeria/${f}" alt="Fotografia da EFTO ${i + 1}"></button>`).join("")
+  gal.innerHTML = fotos.slice(0, limite).map((f, i) => `<button data-i="${i}" class="rv" aria-label="Ampliar fotografia ${i + 1}"><img loading="lazy" src="imagens/galeria/${f}" alt="${GALERIA_TEXTOS[f] || `Fotografia da EFTO ${i + 1}`}"></button>`).join("")
     + (mini ? `<a class="gal-mais rv" href="galeria.html" style="background-image:url(imagens/galeria/${fotos[limite % fotos.length]})"><span><b>Ver mais</b>${fotos.length} fotos →</span></a>` : "");
   ligaVisualizador(gal, fotos.map(f => "imagens/galeria/" + f));
 }
@@ -385,12 +405,15 @@ function mostraSucesso() {
   caixa.querySelector("h3").focus({ preventScroll: true });
 }
 
-/* ---------- COOKIES ----------
-   "necessarios" / "recusado" → só o essencial (o mapa do Google fica bloqueado)
-   "todos"                    → carrega também o mapa do Google */
+/* ---------- COOKIES (só o mapa do Google) ----------
+   O site não usa cookies próprios nem estatísticas. A única coisa de terceiros
+   é o mapa do Google em Contactos: só carrega depois de a pessoa carregar em
+   "Mostrar mapa". Por isso não há aviso de cookies em todas as páginas.
+   "todos" = autorizou o mapa (mesmo valor de antes, para quem já tinha aceitado).
+   Se um dia juntar Google Analytics, pixel do Facebook, etc., o aviso tem de voltar. */
 const CHAVE = "efto-cookies";
 const lerEscolha = () => { try { return localStorage.getItem(CHAVE); } catch { return null; } };
-const guardarEscolha = v => { try { localStorage.setItem(CHAVE, v); } catch {} };
+const guardarEscolha = v => { try { v ? localStorage.setItem(CHAVE, v) : localStorage.removeItem(CHAVE); } catch {} };
 
 function aplicarCookies() {
   const ok = lerEscolha() === "todos";
@@ -399,31 +422,15 @@ function aplicarCookies() {
       // mapa fixo: um toque abre o Google Maps com a morada (não muda o marcador)
       box.innerHTML = `<div class="mapa-fixo"><iframe class="mapa" loading="lazy" title="Mapa da EFTO" src="${box.dataset.mapa}" tabindex="-1"></iframe><a class="mapa-abrir" href="${MAPS}" target="_blank" rel="noopener" aria-label="Abrir a morada da EFTO no Google Maps"><span>Abrir no Google Maps ↗</span></a></div>`;
     } else if (!ok) {
-      box.innerHTML = `<div class="mapa-bloq"><p>O mapa do Google usa cookies de terceiros.</p><button type="button" class="btn btn-sec" data-aceitar-mapa>Aceitar e mostrar mapa</button></div>`;
+      box.innerHTML = `<div class="mapa-bloq"><p>O mapa do Google usa cookies de terceiros. <a href="privacidade.html#cookies">Saber mais</a></p><button type="button" class="btn btn-sec" data-aceitar-mapa>Mostrar mapa</button></div>`;
     }
   });
+  const estado = document.getElementById("estadoMapa");
+  if (estado) estado.textContent = ok ? "Neste momento: o mapa está autorizado neste dispositivo." : "Neste momento: o mapa não está autorizado neste dispositivo.";
 }
-document.body.insertAdjacentHTML("beforeend", `
-<div class="cookies" id="cookies" role="dialog" aria-live="polite" aria-label="Aviso de cookies" hidden>
-  <div class="ck-txt"><b>Este site usa cookies 🍪</b>
-    <p>Usamos cookies necessários para o site funcionar. Com a sua autorização, usamos também cookies de terceiros (mapa do Google). <a href="privacidade.html#cookies">Saber mais</a></p></div>
-  <div class="ck-btns">
-    <button type="button" class="ck ck-linha" data-ck="recusado">Recusar</button>
-    <button type="button" class="ck ck-linha" data-ck="necessarios">Apenas necessários</button>
-    <button type="button" class="ck ck-cheio" data-ck="todos">Aceitar todos</button>
-  </div>
-</div>`);
-const caixaCookies = document.getElementById("cookies");
-if (!lerEscolha()) caixaCookies.hidden = false;
-caixaCookies.addEventListener("click", e => {
-  const b = e.target.closest("[data-ck]"); if (!b) return;
-  guardarEscolha(b.dataset.ck); caixaCookies.hidden = true; aplicarCookies();
-});
-document.getElementById("abrirCookies").onclick = () => { caixaCookies.hidden = false; };
-/* outros botões "abrir definições de cookies" (ex.: página de Privacidade) */
-document.querySelectorAll("[data-abrir-cookies]").forEach(b => b.addEventListener("click", () => { caixaCookies.hidden = false; }));
 document.addEventListener("click", e => {
-  if (e.target.closest("[data-aceitar-mapa]")) { guardarEscolha("todos"); caixaCookies.hidden = true; aplicarCookies(); }
+  if (e.target.closest("[data-aceitar-mapa]")) { guardarEscolha("todos"); aplicarCookies(); }
+  if (e.target.closest("[data-retirar-mapa]")) { guardarEscolha(null); aplicarCookies(); }
 });
 aplicarCookies();
 
@@ -615,6 +622,10 @@ if (listaNoticias || artRecentes || artCorpo) lerDados("noticias").then(d => {
       </div>
     </a>
     <div class="art-grid" style="margin-top:24px">${resto.map(n => cartaoNoticia(n)).join("")}</div>` : "";
+    /* esconde os filtros das categorias que ainda não têm notícias (voltam a aparecer sozinhos) */
+    document.querySelectorAll(".filtro").forEach(b => {
+      b.hidden = b.dataset.cat !== "todas" && !todas.some(n => n.categoria === b.dataset.cat);
+    });
     /* se um filtro já estiver escolhido, aplica-o às notícias acabadas de chegar */
     document.querySelector('.filtro[aria-pressed="true"]')?.click();
     anima(listaNoticias);
@@ -643,6 +654,22 @@ if (listaNoticias || artRecentes || artCorpo) lerDados("noticias").then(d => {
     const canon = document.createElement("link");
     canon.rel = "canonical"; canon.href = `https://escolatiroolimpico.pt/artigo.html?id=${encodeURIComponent(id)}`;
     document.head.append(canon);
+    /* pré-visualização ao partilhar (para quem lê o JavaScript) */
+    const urlArt = canon.href, capaUrl = n.capa ? new URL(caminho(n.capa, "imagens/noticias/"), location.href).href : "https://escolatiroolimpico.pt/imagens/partilha.jpg";
+    const pomMeta = (p, v) => document.querySelector(`meta[property="${p}"]`)?.setAttribute("content", v);
+    pomMeta("og:type", "article"); pomMeta("og:title", n.titulo); pomMeta("og:description", n.descricao || n.resumo || "");
+    pomMeta("og:url", urlArt); pomMeta("og:image", capaUrl); pomMeta("og:image:alt", n.capa_alt || n.titulo);
+    /* para o Google: esta página é uma notícia (título, data, foto, autor) */
+    const ld = document.createElement("script");
+    ld.type = "application/ld+json";
+    ld.textContent = JSON.stringify({
+      "@context": "https://schema.org", "@type": "NewsArticle",
+      headline: n.titulo, description: n.descricao || n.resumo || "", image: [capaUrl],
+      datePublished: n.data || undefined, url: urlArt, mainEntityOfPage: urlArt, inLanguage: "pt-PT",
+      author: n.autor ? { "@type": "Person", name: n.autor } : { "@type": "Organization", name: "EFTO · Escola de Formação de Tiro Olímpico", url: "https://escolatiroolimpico.pt/" },
+      publisher: { "@type": "Organization", name: "EFTO · Escola de Formação de Tiro Olímpico", logo: { "@type": "ImageObject", url: "https://escolatiroolimpico.pt/imagens/icones/icone-512.png" } }
+    });
+    document.head.append(ld);
     document.getElementById("artMigalha").innerHTML = cat;
     document.getElementById("artCat").innerHTML = cat;
     document.getElementById("artTitulo").textContent = n.titulo;
@@ -707,6 +734,11 @@ if (provasLista) lerDados("provas").then(d => {
   provasLista.innerHTML = proximas.map(p => linha(p, true)).join("");
   const ant = document.getElementById("provasAnteriores");
   ant.hidden = !passadas.length;
+  /* sem provas anteriores no painel: a caixa vazia aponta para a página de Resultados */
+  const vazio = document.getElementById("provasVazio");
+  if (!passadas.length && !proximas.length && !vazio.querySelector(".ev-res")) {
+    vazio.querySelector("p").insertAdjacentHTML("afterend", `<p class="ev-res">Entretanto, veja as classificações das provas já disputadas em 2026 (Troféu INBAND e Troféu Big Man) na página de <a href="resultados.html">Resultados</a>.</p>`);
+  }
   ant.querySelector(".ev-lista").innerHTML = passadas.map(p => linha(p, false)).join("");
   anima(provasLista); anima(ant);
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();

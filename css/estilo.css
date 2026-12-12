@@ -399,15 +399,6 @@ form [hidden]{display:none}
 .mapa-bloq .btn{justify-self:center}
 
 /* ---------- AVISO DE COOKIES ---------- */
-.cookies{position:fixed;left:20px;bottom:20px;z-index:90;max-width:560px;background:#fff;color:var(--tinta);border-radius:var(--raio);box-shadow:0 20px 60px -10px rgba(0,0,0,.45);padding:22px 24px;display:grid;gap:16px;border-top:5px solid var(--amarelo)}
-.cookies[hidden]{display:none}
-.cookies b{font-family:var(--titulo);font-size:1.5rem;text-transform:uppercase;font-weight:800}
-.cookies p{font-size:.9rem;color:var(--cinza);margin-top:4px}
-.ck-btns{display:flex;gap:8px;flex-wrap:wrap}
-.ck{flex:1;min-width:120px;padding:12px 14px;border-radius:3px;font-family:var(--titulo);font-weight:700;font-size:1.05rem;letter-spacing:.06em;text-transform:uppercase;cursor:pointer;border:2px solid var(--tinta);background:#fff;color:var(--tinta)}
-.ck-linha:hover{background:var(--papel)}
-.ck-cheio{background:var(--vermelho);border-color:var(--vermelho);color:#fff}
-.ck-cheio:hover{background:var(--vermelho-esc)}
 .link-btn{background:none;border:0;color:inherit;font:inherit;cursor:pointer;text-decoration:underline}
 .link-btn:hover{color:var(--amarelo)}
 
@@ -469,14 +460,12 @@ form [hidden]{display:none}
 @media (max-width:700px){
   /* barra fixa em baixo com Ligar · WhatsApp · Marcar aula */
   .barra-tel{display:grid;grid-template-columns:1fr 1fr 1.3fr;position:fixed;left:0;right:0;bottom:0;z-index:70;background:var(--navy-950);border-top:1px solid rgba(255,255,255,.1);padding-bottom:env(safe-area-inset-bottom)}
-  .barra-tel a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px;min-height:62px;color:#fff;text-decoration:none;font-family:var(--titulo);font-weight:700;font-size:1rem;letter-spacing:.06em;text-transform:uppercase}
-  .barra-tel svg{width:22px;height:22px}
+  .barra-tel a{display:flex;flex-direction:row;align-items:center;justify-content:center;gap:7px;padding:4px;min-height:44px;color:#fff;text-decoration:none;font-family:var(--titulo);font-weight:700;font-size:.9rem;letter-spacing:.06em;text-transform:uppercase}
+  .barra-tel svg{width:17px;height:17px;flex:none}
   .barra-tel a:nth-child(2) svg{color:var(--whatsapp)}
-  .barra-tel .destaque{background:var(--vermelho);font-size:1.15rem}
+  .barra-tel .destaque{background:var(--vermelho);font-size:1rem}
   .flutua{display:none}
-  body{padding-bottom:62px}
-  .cookies{left:10px;right:10px;bottom:72px;padding:18px}
-  .ck{min-width:0;font-size:.95rem;padding:11px 8px}
+  body{padding-bottom:44px}
   .marca img{height:84px}
   header.solido .marca img{height:60px}
   .nav{height:96px}
@@ -618,7 +607,7 @@ footer .ic-linha svg{flex:none;width:17px;height:17px;margin-top:4px;color:var(-
 }
 @media (max-width:700px){
   .hero{align-items:flex-end}
-  .hero .wrap{padding-bottom:calc(62px + 44px)} /* espaço para a barra fixa de baixo */
+  .hero .wrap{padding-bottom:calc(44px + 44px)} /* espaço para a barra fixa de baixo */
   .hero::after{background:linear-gradient(180deg,rgba(10,17,36,.6) 0%,rgba(10,17,36,.35) 35%,rgba(10,17,36,.95) 80%)}
   .hero p{margin:20px 0 28px;font-size:1.08rem}
   .acoes{flex-direction:column}
