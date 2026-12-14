@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com; frame-src https://maps.google.com https://www.google.com; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.web3forms.com https://script.google.com https://script.googleusercontent.com; frame-src https://maps.google.com https://www.google.com; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="theme-color" content="#0a1124">
 <title>Contactos · Escola de Tiro em Almada | EFTO</title>
@@ -25,7 +25,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "SportsActivityLocation", "@id": "https://escolatiroolimpico.pt/#escola", "name": "EFTO · Escola de Formação de Tiro Olímpico", "alternateName": "EFTO", "description": "Escola de tiro olímpico em Almada: aulas de carabina e pistola 10 m, da iniciação à competição.", "url": "https://escolatiroolimpico.pt/", "logo": "https://escolatiroolimpico.pt/imagens/icones/icone-512.png", "image": "https://escolatiroolimpico.pt/imagens/partilha.jpg", "telephone": "+351937693022", "email": "escolatiroolimpico@gmail.com", "address": {"@type": "PostalAddress", "streetAddress": "Rua Ferreira Soares, 58, Lote 130", "postalCode": "2810-296", "addressLocality": "Almada", "addressRegion": "Setúbal", "addressCountry": "PT"}, "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "10:00", "closes": "12:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "opens": "13:30", "closes": "19:00"}, {"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Wednesday"], "opens": "19:00", "closes": "22:00"}], "sameAs": ["https://www.instagram.com/escolatiroolimpico/", "https://www.facebook.com/p/Escola-de-Forma%C3%A7%C3%A3o-de-Tiro-Ol%C3%ADmpico-61560631461698/", "https://www.youtube.com/@escolatiroolimpico"]}</script>
 <link rel="stylesheet" href="fontes/fontes.css">
-<link rel="stylesheet" href="css/estilo.css?v=34">
+<link rel="stylesheet" href="css/estilo.css?v=35">
 </head>
 <body data-sem-cta>
 
@@ -49,21 +49,42 @@
       <a class="ct-item" href="https://maps.google.com/?q=Rua+Ferreira+Soares+58+2810-296+Almada" target="_blank" rel="noopener"><span class="ic" style="background:var(--verde)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><path d="M12 21s-7-6-7-11a7 7 0 0 1 14 0c0 5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><span><small>Morada</small><b>Rua Ferreira Soares, 58, Lote 130<br>2810-296 Almada</b></span></a>
       <div data-mapa="https://maps.google.com/maps?q=Rua%20Ferreira%20Soares%2058%2C%202810-296%20Almada&z=15&output=embed"></div>
     </div>
-    <!-- Os campos com data-so="aula" ou data-so="treino" só aparecem nesse tipo de pedido (ver js/site.js) -->
+    <!-- Os campos com data-so="aula" ou data-so="treino" só aparecem nesse tipo de pedido (ver js/site.js).
+         data-so="agenda" = calendário de marcação (aula experimental com vagas em tempo real);
+         data-so="pedido" = pedido simples por email, usado se o calendário não estiver ligado ou não carregar.
+         data-depois = só aparece depois de escolher o dia no calendário. -->
     <form id="form" novalidate>
       <h3>Pedido de aula experimental</h3>
       <p class="obrig-nota">Os campos com <span class="obrig">*</span> são obrigatórios.</p>
-      <div class="duas">
+      <div class="agenda" id="agenda" data-so="agenda">
+        <p class="ag-passo"><span>1</span> Escolha o dia</p>
+        <div class="cal" id="cal" aria-busy="true">
+          <div class="cal-cab">
+            <button type="button" class="cal-nav" data-mes="-1" aria-label="Mês anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m15 6-6 6 6 6"/></svg></button>
+            <b id="calTitulo" aria-live="polite">A carregar…</b>
+            <button type="button" class="cal-nav" data-mes="1" aria-label="Mês seguinte"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m9 6 6 6-6 6"/></svg></button>
+          </div>
+          <div class="cal-sem" aria-hidden="true"><span>Seg</span><span>Ter</span><span>Qua</span><span>Qui</span><span>Sex</span><span>Sáb</span><span>Dom</span></div>
+          <div class="cal-grelha" id="calGrelha"></div>
+          <div class="cal-legenda" aria-hidden="true"><span><i class="lg-livre"></i>Com vaga</span><span><i class="lg-cheio"></i>Cheio</span><span><i class="lg-sem"></i>Sem aulas</span></div>
+        </div>
+        <div class="ag-turnos" id="agTurnos" data-depois>
+          <p class="ag-passo"><span>2</span> Escolha o turno <small id="agDiaEscolhido"></small></p>
+          <div class="ag-turnos-lista" id="agTurnosLista" role="group" aria-label="Turnos"></div>
+        </div>
+        <p class="ag-passo" data-depois><span>3</span> Os seus dados</p>
+      </div>
+      <div class="duas" data-depois>
         <label><span>Nome e apelido <span class="obrig">*</span></span><input name="nome" required autocomplete="name" placeholder="Ex.: João Silva"></label>
         <label><span>Telefone <span class="obrig">*</span></span><input name="tel" type="tel" required autocomplete="tel" placeholder="9xx xxx xxx"></label>
       </div>
-      <label><span>Email <span class="obrig">*</span></span><input name="email" type="email" required autocomplete="email" placeholder="nome@exemplo.pt"></label>
+      <label data-depois><span>Email <span class="obrig">*</span></span><input name="email" type="email" required autocomplete="email" placeholder="nome@exemplo.pt"></label>
       <p class="obrig-nota" data-so="treino"><b>O treino livre é só para atiradores com licença.</b> Ainda não tem licença? Escolha «Aula experimental»: nas aulas atira sempre com um treinador.</p>
       <div class="duas" data-so="treino">
         <label><span>Número de atleta (Federação) <span class="obrig">*</span></span><input name="federacao" required inputmode="numeric" placeholder="Ex.: 12345"></label>
         <label><span>Clube <small class="opc">(opcional)</small></span><input name="clube" placeholder="O seu clube"></label>
       </div>
-      <fieldset class="disp" data-so="aula">
+      <fieldset class="disp" data-so="pedido">
         <legend>Disponibilidade <small class="opc">(opcional)</small></legend>
         <div class="disp-opcoes">
           <label><input type="radio" name="disp" value="Segunda"> Segunda</label>
@@ -72,17 +93,17 @@
         </div>
         <p class="nota">Entraremos em contacto para marcar a sua aula experimental conforme a disponibilidade.</p>
       </fieldset>
-      <label><span class="rotulo-msg">Mensagem</span><textarea name="msg" rows="4" placeholder="Idade, experiência anterior, dúvidas…"></textarea></label>
+      <label data-depois><span class="rotulo-msg">Mensagem</span><textarea name="msg" rows="4" placeholder="Idade, experiência anterior, dúvidas…"></textarea></label>
       <!-- Armadilha anti-spam: invisível para pessoas; se um robô a marcar, o pedido é ignorado -->
       <label class="armadilha" aria-hidden="true">Não preencher <input type="checkbox" name="botcheck" tabindex="-1" autocomplete="off"></label>
-      <label class="consent"><input type="checkbox" name="consent" required> <span>Aceito que a EFTO use estes dados para me contactar, de acordo com a <a href="privacidade.html">Política de Privacidade</a>. <span class="obrig">*</span></span></label>
-      <button class="btn btn-pri" type="submit">Enviar pedido <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <p class="falta-preencher" id="faltaPreencher">Preencha os campos obrigatórios (<span class="obrig">*</span>) para enviar o pedido.</p>
+      <label class="consent" data-depois><input type="checkbox" name="consent" required> <span>Aceito que a EFTO use estes dados para me contactar, de acordo com a <a href="privacidade.html">Política de Privacidade</a>. <span class="obrig">*</span></span></label>
+      <button class="btn btn-pri" type="submit" data-depois>Enviar pedido <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="falta-preencher" id="faltaPreencher" data-depois>Preencha os campos obrigatórios (<span class="obrig">*</span>) para enviar o pedido.</p>
       <p id="estadoForm" class="estado" role="status" aria-live="polite"></p>
     </form>
   </div>
 </section>
 
-<script src="js/site.js?v=25"></script>
+<script src="js/site.js?v=26"></script>
 </body>
 </html>

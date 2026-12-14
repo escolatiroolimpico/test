@@ -934,3 +934,57 @@ form.enviado .form-sucesso{display:grid}
 form.enviado{align-content:center}
 .form-sucesso{align-content:center}
 .form-sucesso .btn{justify-self:center;align-self:start}
+
+/* ---------- MARCAÇÃO: calendário da aula experimental ----------
+   verde = dia com vaga · cinzento = cheio · claro e desligado = sem aulas */
+form.aguarda-dia [data-depois]{display:none}
+.agenda{display:grid;gap:16px;min-width:0}
+.ag-passo{display:flex;align-items:center;gap:10px;font-family:var(--titulo);font-weight:700;font-size:1.15rem;letter-spacing:.06em;text-transform:uppercase;flex-wrap:wrap}
+.ag-passo span{width:26px;height:26px;border-radius:50%;background:var(--navy-950);color:#fff;display:grid;place-items:center;font-size:.9rem;letter-spacing:0;flex:none}
+.ag-passo small{flex-basis:100%;padding-left:36px;margin-top:-6px;font-family:var(--texto);font-size:.85rem;font-weight:600;letter-spacing:0;text-transform:none;color:var(--cinza)}
+.cal{border:1.5px solid var(--linha);border-radius:var(--raio);padding:14px;background:var(--papel)}
+.cal[aria-busy=true] .cal-grelha{opacity:.35}
+.cal-cab{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.cal-cab b{font-family:var(--titulo);font-weight:800;font-size:1.45rem;text-transform:uppercase;letter-spacing:.04em}
+.cal-nav{width:38px;height:38px;border-radius:50%;border:1.5px solid var(--linha);background:#fff;display:grid;place-items:center;cursor:pointer;color:var(--navy-950);transition:background .2s,border-color .2s}
+.cal-nav svg{width:18px;height:18px}
+.cal-nav:hover:not(:disabled){border-color:var(--navy-950)}
+.cal-nav:disabled{opacity:.3;cursor:default}
+.cal-sem,.cal-grelha{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+.cal-sem span{text-align:center;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--cinza);padding-bottom:4px}
+.cal-grelha{min-height:200px;align-content:start;transition:opacity .2s}
+.cal-dia{aspect-ratio:1;min-height:38px;border-radius:6px;border:1.5px solid transparent;background:none;font:inherit;font-weight:600;font-size:.95rem;color:#b5b0a5;display:grid;place-items:center;position:relative;padding:0}
+.cal-dia.livre{background:#e5f4e6;border-color:#bfe0c1;color:#1d5a22;cursor:pointer;transition:transform .12s,background .2s,border-color .2s}
+.cal-dia.livre::after{content:"";position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:var(--verde)}
+.cal-dia.livre:hover{border-color:var(--verde);background:#d6eed8}
+.cal-dia.livre:active{transform:scale(.94)}
+.cal-dia.cheio{background:#e4e2dc;color:#8d8a82;text-decoration:line-through;text-decoration-thickness:1.5px}
+.cal-dia.hoje{box-shadow:inset 0 0 0 1.5px var(--navy-700)}
+.cal-dia.livre[aria-pressed=true],.cal-dia[aria-pressed=true]{background:var(--navy-950);border-color:var(--navy-950);color:#fff}
+.cal-dia[aria-pressed=true]::after{background:var(--amarelo)}
+.cal-dia:focus-visible,.cal-nav:focus-visible,.ag-turno:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+.cal-legenda{display:flex;gap:6px 16px;flex-wrap:wrap;margin-top:12px;font-size:.78rem;color:var(--cinza)}
+.cal-legenda span{display:inline-flex;align-items:center;gap:6px}
+.cal-legenda i{width:12px;height:12px;border-radius:3px}
+.lg-livre{background:#e5f4e6;border:1.5px solid #bfe0c1}.lg-cheio{background:#e4e2dc}.lg-sem{border:1.5px solid var(--linha)}
+.ag-turnos{display:grid;gap:12px}
+.ag-turnos-lista{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ag-turno{border:1.5px solid var(--linha);border-radius:var(--raio);background:var(--papel);padding:14px;display:grid;gap:2px;text-align:left;font:inherit;cursor:pointer;transition:border-color .2s,background .2s,transform .12s}
+.ag-turno b{font-size:1.1rem;font-variant-numeric:tabular-nums}
+.ag-turno small{font-size:.8rem;color:#1d5a22;font-weight:600}
+.ag-turno:hover:not(:disabled){border-color:var(--navy-700)}
+.ag-turno:active:not(:disabled){transform:scale(.98)}
+.ag-turno[aria-pressed=true]{background:var(--navy-950);border-color:var(--navy-950);color:#fff}
+.ag-turno[aria-pressed=true] small{color:var(--amarelo)}
+.ag-turno:disabled{cursor:not-allowed;opacity:.55}
+.ag-turno:disabled small{color:var(--cinza)}
+@media (max-width:560px){
+  .cal{padding:10px 8px}
+  .cal-sem,.cal-grelha{gap:3px}
+  .cal-dia{min-height:0;font-size:.88rem}
+  .cal-dia.livre::after{bottom:3px;width:4px;height:4px}
+  .ag-turnos-lista{gap:8px}
+  .ag-turno{padding:12px 10px}
+  .ag-turno b{font-size:1rem}
+}
+@media (hover:none){.cal-dia.livre:hover{border-color:#bfe0c1;background:#e5f4e6}.cal-dia[aria-pressed=true]:hover{background:var(--navy-950)}}

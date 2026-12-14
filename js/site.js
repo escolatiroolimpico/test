@@ -231,12 +231,25 @@ const WEB3FORMS_CHAVE = "bceb642d-f960-4e29-8589-4fb54b8364b0";
 const form = document.getElementById("form");
 const formAbertoEm = Date.now();
 
+/* MARCAÇÃO COM CALENDÁRIO (aula experimental com vagas em tempo real)
+   AGENDA_URL = link da implementação "API do site" do Google Apps Script (acaba em /exec).
+   Vazio = o calendário fica desligado e a aula experimental volta ao pedido simples por email.
+   Se o calendário não conseguir carregar (sem internet, Google em baixo…), também volta ao pedido simples.
+   Para testar no computador: http://localhost:8790/contactos.html?agenda=teste (servidor de testes). */
+let AGENDA_URL = "";
+if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname) && new URLSearchParams(location.search).get("agenda") === "teste") AGENDA_URL = "/api-teste";
+let AGENDA_ATIVA = !!(AGENDA_URL && form);
+const agendaEmUso = () => AGENDA_ATIVA && tipoPedido === "aula";
+const agenda = { mapa: {}, meses: [], mes: 0, dia: null, turno: null, hoje: null }; // estado do calendário
+let mudaTipo = () => {};
+
 /* Formulário com 2 tipos de pedido: "Aula experimental" ou "Treino livre".
    O link contactos.html?tipo=treino#form abre logo no treino livre
    (o link antigo ?tipo=atleta continua a funcionar).
    msgObrig = se a mensagem é obrigatória nesse tipo de pedido. */
 const TIPOS = {
   aula:   { titulo: "Pedido de aula experimental", assunto: "Novo pedido de aula experimental", msgObrig: true,
+            tituloAgenda: "Marcar aula experimental",
             msg: "Idade, experiência anterior, dúvidas…",
             ok: "Entraremos em contacto consigo muito em breve para marcar a sua aula experimental." },
   treino: { titulo: "Pedido de treino livre",      assunto: "Novo pedido de treino livre",      msgObrig: false,
@@ -288,21 +301,27 @@ const camposObrig = () => [...form.querySelectorAll("[required]")];
 if (form) {
   form.insertAdjacentHTML("afterbegin", `<div class="form-tipo" role="group" aria-label="Tipo de pedido">
     <button type="button" data-tipo="aula">Aula experimental</button><button type="button" data-tipo="treino">Treino livre</button></div>`);
-  const mudaTipo = t => {
+  mudaTipo = t => {
     tipoPedido = t;
+    const comAgenda = agendaEmUso();
     form.querySelectorAll("[data-tipo]").forEach(b => b.setAttribute("aria-pressed", b.dataset.tipo === t));
-    form.querySelector("h3").textContent = TIPOS[t].titulo;
+    form.querySelector("h3").textContent = comAgenda ? TIPOS.aula.tituloAgenda : TIPOS[t].titulo;
+    /* na aula experimental: com calendário, os dados pessoais só aparecem depois de escolher o dia */
+    form.classList.toggle("aguarda-dia", comAgenda && !agenda.dia);
+    form.querySelector("button[type=submit]").firstChild.textContent = comAgenda ? "Marcar aula " : "Enviar pedido ";
     /* mostra só os campos deste tipo; os escondidos ficam desligados (não são validados nem enviados) */
+    const ativos = t === "aula" ? ["aula", comAgenda ? "agenda" : "pedido"] : [t];
     form.querySelectorAll("[data-so]").forEach(bloco => {
-      const ativo = bloco.dataset.so === t;
+      const ativo = ativos.includes(bloco.dataset.so);
       bloco.hidden = !ativo;
       bloco.querySelectorAll("input,select,textarea").forEach(c => { c.disabled = !ativo; if (!ativo) mostraErro(c, ""); });
     });
-    /* a mensagem é obrigatória na aula experimental e opcional no treino livre */
+    /* a mensagem é obrigatória no pedido de aula experimental e opcional no treino livre e na marcação com calendário */
     const msg = form.querySelector("textarea[name=msg]");
+    const msgObrig = TIPOS[t].msgObrig && !comAgenda;
     msg.placeholder = TIPOS[t].msg;
-    msg.required = TIPOS[t].msgObrig;
-    form.querySelector(".rotulo-msg").innerHTML = TIPOS[t].msgObrig
+    msg.required = msgObrig;
+    form.querySelector(".rotulo-msg").innerHTML = msgObrig
       ? 'Mensagem <span class="obrig">*</span>' : 'Mensagem <small class="opc">(opcional)</small>';
     mostraErro(msg, "");
     atualizaBotao();
@@ -326,8 +345,10 @@ if (form) {
 function atualizaBotao() {
   const botao = form.querySelector("button[type=submit]");
   if (botao.dataset.aEnviar) return; // durante o envio, o botão fica desligado
-  const falta = camposObrig().some(c => erroDe(c));
+  const falta = camposObrig().some(c => erroDe(c)) || (agendaEmUso() && !agenda.turno);
   botao.disabled = falta;
+  document.getElementById("faltaPreencher").innerHTML = agendaEmUso() && !agenda.turno
+    ? "Escolha o dia e o turno no calendário." : 'Preencha os campos obrigatórios (<span class="obrig">*</span>) para enviar o pedido.';
   document.getElementById("faltaPreencher").hidden = !falta;
 }
 
@@ -345,6 +366,7 @@ if (form) form.addEventListener("submit", async e => {
   const d = new FormData(form);
   /* proteção contra robôs de spam (ver explicação lá em cima) */
   if (d.get("botcheck") || Date.now() - formAbertoEm < 3000) { form.reset(); mostraSucesso(); return; }
+  if (agendaEmUso()) return marcaAula(d);
   const extra = tipoPedido === "aula"
     ? { "Disponibilidade": d.getAll("disp").join(", ") || "(não indicada)" }
     : { "Número de atleta (Federação)": d.get("federacao").trim(), "Clube": d.get("clube")?.trim() || "(não indicado)" };
@@ -385,12 +407,12 @@ if (form) form.addEventListener("submit", async e => {
 
 /* Mensagem de sucesso: o formulário dá lugar a uma caixa verde com "Pedido enviado!"
    e um botão para enviar outro pedido. */
-function mostraSucesso() {
+function mostraSucesso(titulo, texto) {
   let caixa = form.querySelector(".form-sucesso");
   if (!caixa) {
     form.insertAdjacentHTML("beforeend", `<div class="form-sucesso" role="status" aria-live="polite">
       <span class="sucesso-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></span>
-      <h3 tabindex="-1">Pedido enviado!</h3><p></p>
+      <h3 tabindex="-1"></h3><p></p>
       <button type="button" class="btn btn-sec">Enviar outro pedido</button></div>`);
     caixa = form.querySelector(".form-sucesso");
     caixa.querySelector("button").addEventListener("click", () => {
@@ -398,11 +420,150 @@ function mostraSucesso() {
       form.querySelector("input[name=nome]").focus();
     });
   }
-  caixa.querySelector("p").textContent = TIPOS[tipoPedido].ok;
+  caixa.querySelector("h3").textContent = titulo || "Pedido enviado!";
+  caixa.querySelector("button").textContent = titulo ? "Marcar outra aula" : "Enviar outro pedido";
+  caixa.querySelector("p").textContent = texto || TIPOS[tipoPedido].ok;
   document.getElementById("estadoForm").textContent = "";
   form.classList.add("enviado");
   form.scrollIntoView({ behavior: "smooth", block: "center" });
   caixa.querySelector("h3").focus({ preventScroll: true });
+}
+
+/* ---------- CALENDÁRIO DE MARCAÇÃO ----------
+   Lê as vagas do Google Apps Script (?acao=vagas) e desenha um mês de cada vez:
+   verde = dia com vaga, cinzento = cheio, o resto fica desligado.
+   Ao escolher o dia aparecem os turnos e os dados pessoais; ao marcar, o servidor
+   confirma a vaga (se entretanto encheu, recusa) e envia o email de confirmação. */
+const AG_MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const AG_DIAS = ["domingo", "segunda-feira", "terça-feira", "quarta-feira", "quinta-feira", "sexta-feira", "sábado"];
+const doisDig = n => String(n).padStart(2, "0");
+const partesData = iso => iso.split("-").map(Number);
+const diaSemanaDe = iso => { const [a, m, d] = partesData(iso); return new Date(Date.UTC(a, m - 1, d)).getUTCDay(); };
+const dataPorExtenso = iso => { const [a, m, d] = partesData(iso); return `${AG_DIAS[diaSemanaDe(iso)]}, ${d} de ${AG_MESES[m - 1]}`; };
+const estadoDia = info => !info ? "sem" : info.turnos.some(t => t.estado === "livre") ? "livre" : info.turnos.some(t => t.estado === "cheio") ? "cheio" : "sem";
+
+async function carregaAgenda(manterDia) {
+  const cal = document.getElementById("cal");
+  cal.setAttribute("aria-busy", "true");
+  try {
+    const r = await fetch(AGENDA_URL + (AGENDA_URL.includes("?") ? "&" : "?") + "acao=vagas", { cache: "no-store" });
+    const res = await r.json();
+    if (!res.ok) throw new Error("sem dados");
+    agenda.hoje = res.hoje;
+    agenda.mapa = {};
+    res.dias.forEach(d => { agenda.mapa[d.data] = d; });
+    /* meses a mostrar: do mês de hoje até ao último mês com aulas */
+    const ultimo = res.dias.length ? res.dias[res.dias.length - 1].data : res.hoje;
+    const [a0, m0] = partesData(res.hoje), [a1, m1] = partesData(ultimo);
+    agenda.meses = [];
+    for (let a = a0, m = m0; a < a1 || (a === a1 && m <= m1); m === 12 ? (a++, m = 1) : m++) agenda.meses.push([a, m]);
+    if (!manterDia || estadoDia(agenda.mapa[agenda.dia]) !== "livre") { agenda.dia = null; agenda.turno = null; }
+    if (agenda.turno && (agenda.mapa[agenda.dia].turnos.find(t => t.turno === agenda.turno) || {}).estado !== "livre") agenda.turno = null;
+    /* abre no mês do dia escolhido, ou no 1.º mês com vagas */
+    const alvo = agenda.dia || res.dias.map(d => d.data).find(d => estadoDia(agenda.mapa[d]) === "livre");
+    agenda.mes = Math.max(0, alvo ? agenda.meses.findIndex(([a, m]) => alvo.startsWith(`${a}-${doisDig(m)}`)) : 0);
+    desenhaCalendario();
+    desenhaTurnos();
+  } catch (err) {
+    /* não foi possível ler as vagas: volta ao pedido simples por email (a escola liga a marcar) */
+    AGENDA_ATIVA = false;
+    mudaTipo(tipoPedido);
+  } finally {
+    cal.removeAttribute("aria-busy");
+  }
+}
+
+function desenhaCalendario() {
+  const [a, m] = agenda.meses[agenda.mes];
+  document.getElementById("calTitulo").textContent = `${AG_MESES[m - 1]} ${a}`;
+  document.querySelector('.cal-nav[data-mes="-1"]').disabled = agenda.mes === 0;
+  document.querySelector('.cal-nav[data-mes="1"]').disabled = agenda.mes === agenda.meses.length - 1;
+  const vazios = (new Date(Date.UTC(a, m - 1, 1)).getUTCDay() + 6) % 7; // a semana começa à segunda
+  const nDias = new Date(Date.UTC(a, m, 0)).getUTCDate();
+  let html = "<span></span>".repeat(vazios);
+  for (let d = 1; d <= nDias; d++) {
+    const iso = `${a}-${doisDig(m)}-${doisDig(d)}`;
+    const info = agenda.mapa[iso], est = estadoDia(info);
+    const livres = info ? info.turnos.reduce((n, t) => n + t.livres, 0) : 0;
+    const rotulo = `${dataPorExtenso(iso)}: ` + (est === "livre" ? `${livres} ${livres === 1 ? "vaga" : "vagas"}` : est === "cheio" ? "cheio" : "sem aulas");
+    html += `<button type="button" class="cal-dia ${est}${iso === agenda.hoje ? " hoje" : ""}" data-dia="${iso}" aria-label="${rotulo}" ` +
+            `aria-pressed="${iso === agenda.dia}"${est === "livre" ? "" : " disabled"}>${d}</button>`;
+  }
+  document.getElementById("calGrelha").innerHTML = html;
+}
+
+function desenhaTurnos() {
+  form.classList.toggle("aguarda-dia", agendaEmUso() && !agenda.dia);
+  const info = agenda.mapa[agenda.dia];
+  document.getElementById("agDiaEscolhido").textContent = agenda.dia ? dataPorExtenso(agenda.dia) : "";
+  document.getElementById("agTurnosLista").innerHTML = !info ? "" : info.turnos.map(t => {
+    const txt = t.estado === "livre" ? `${t.livres} ${t.livres === 1 ? "vaga livre" : "vagas livres"}` : t.estado === "cheio" ? "Cheio" : "Indisponível";
+    return `<button type="button" class="ag-turno ${t.estado}" data-turno="${esc(t.turno)}" aria-pressed="${t.turno === agenda.turno}"${t.estado === "livre" ? "" : " disabled"}>` +
+           `<b>${esc(t.turno)}</b><small>${txt}</small></button>`;
+  }).join("");
+  if (form.querySelector("button[type=submit]")) atualizaBotao();
+}
+
+if (AGENDA_ATIVA) {
+  document.getElementById("calGrelha").addEventListener("click", e => {
+    const b = e.target.closest("[data-dia]");
+    if (!b || b.disabled) return;
+    agenda.dia = b.dataset.dia;
+    /* se só houver um turno livre, fica logo escolhido */
+    const livres = agenda.mapa[agenda.dia].turnos.filter(t => t.estado === "livre");
+    agenda.turno = livres.length === 1 ? livres[0].turno : null;
+    desenhaCalendario();
+    desenhaTurnos();
+    document.getElementById("estadoForm").textContent = "";
+    document.getElementById("agTurnos").scrollIntoView({ behavior: "smooth", block: "nearest" });
+  });
+  document.getElementById("cal").addEventListener("click", e => {
+    const b = e.target.closest(".cal-nav");
+    if (!b || b.disabled) return;
+    agenda.mes = Math.min(agenda.meses.length - 1, Math.max(0, agenda.mes + Number(b.dataset.mes)));
+    desenhaCalendario();
+  });
+  document.getElementById("agTurnosLista").addEventListener("click", e => {
+    const b = e.target.closest("[data-turno]");
+    if (!b || b.disabled) return;
+    agenda.turno = b.dataset.turno;
+    desenhaTurnos();
+  });
+  carregaAgenda();
+}
+
+/* Envia a marcação ao Google Apps Script. O servidor volta a confirmar a vaga. */
+async function marcaAula(d) {
+  const botao = form.querySelector("button[type=submit]");
+  const estado = document.getElementById("estadoForm");
+  botao.disabled = true; botao.dataset.aEnviar = "1"; botao.dataset.txt = botao.innerHTML; botao.textContent = "A marcar…";
+  estado.className = "estado"; estado.textContent = "";
+  const email = d.get("email").trim();
+  try {
+    /* enviado como texto simples: assim o navegador não precisa de pedir autorização prévia ao Google */
+    const r = await fetch(AGENDA_URL, { method: "POST", body: JSON.stringify({
+      acao: "marcar", nome: d.get("nome").trim(), email, telefone: d.get("tel").trim(),
+      mensagem: d.get("msg").trim(), data: agenda.dia, turno: agenda.turno,
+      consent: !!d.get("consent"), botcheck: !!d.get("botcheck"), t: Date.now() - formAbertoEm,
+    }) });
+    const res = await r.json();
+    if (res.ok) {
+      const [ini, fim] = agenda.turno.split("–");
+      form.reset();
+      mostraSucesso("Aula marcada!", `Esperamos por si na ${dataPorExtenso(agenda.dia)}, das ${ini} às ${fim}. Enviámos a confirmação para ${email}.`);
+      carregaAgenda(); // a vaga desce logo no calendário
+    } else {
+      estado.className = "estado erro";
+      estado.textContent = res.mensagem || "Não foi possível marcar.";
+      if (["cheio", "fechado", "passado"].includes(res.erro)) await carregaAgenda(true);
+    }
+  } catch (err) {
+    estado.className = "estado erro";
+    estado.innerHTML = `Não foi possível marcar agora. Ligue-nos para o <a href="${telLink}">${TELEFONE}</a> ou escreva para <a href="mailto:${EMAIL}">${EMAIL}</a>.`;
+  } finally {
+    botao.innerHTML = botao.dataset.txt; delete botao.dataset.aEnviar;
+    atualizaBotao();
+  }
 }
 
 /* ---------- COOKIES (só o mapa do Google) ----------
