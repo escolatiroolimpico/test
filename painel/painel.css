@@ -358,9 +358,14 @@ details summary { cursor: pointer; font-weight: 600; font-size: .88rem; color: v
 .campo-menor { border: 1.5px dashed var(--linha); border-radius: 12px; padding: 10px 12px 12px; margin: 0; }
 .campo-menor legend { font-weight: 600; font-size: .88rem; padding: 0 4px; }
 .campo-menor legend small { font-weight: 400; color: var(--cinza); }
-@media (max-width: 599px) { .grelha-form .duas { grid-template-columns: 1fr; } }
+@media (max-width: 599px) { .grelha-form .duas, .bloco .duas { grid-template-columns: 1fr; } }
 .passo-num input { min-height: 46px; border-radius: 10px; border: 1.5px solid var(--linha); font-size: 1rem; }
 
 /* criar conta para um colaborador (Definições, só o administrador) */
 .criar-conta { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--linha); }
 .criar-conta h4 { margin: 0; font-size: .95rem; }
+
+/* Telemóvel: nada pode ficar mais largo do que o ecrã (senão a página mexe para o lado e a barra de baixo sobe) */
+html, body { max-width: 100%; overflow-x: clip; }
+.lista > *, .cartao > *, .bloco > *, .grelha-form > *, .campo, .duas > *, .cartao-cab > * { min-width: 0; }
+.cartao h4, .bloco p, .aula-linha { overflow-wrap: anywhere; }
