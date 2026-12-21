@@ -1063,15 +1063,15 @@ function vistaDefinicoes() {
     <p>Recebe um e-mail simples quando chega um pedido de experimental e quando uma pessoa confirma a presença.</p>
     <form id="formEmail" class="acoes"><input class="campo-email" name="email" type="email" value="${esc(c.email_avisos)}" required aria-label="E-mail dos avisos">
     <button class="bt bt-pri" type="submit">Guardar</button></form></section>
-  <section class="bloco"><h3>Contas com acesso <small class="quando">${nAprov} de 3</small></h3>
-    ${contas ? `<p>Quem cria conta em «Pedir acesso» aparece aqui. Só entra depois de aprovar. Máximo de 3 contas aprovadas.</p>
+  <section class="bloco"><h3>Contas com acesso <small class="quando">${nAprov} de 10</small></h3>
+    ${contas ? `<p>Quem cria conta em «Pedir acesso» aparece aqui. Só entra depois de aprovar. Máximo de 10 contas aprovadas.</p>
     <ul class="quem-vem nao">${contas.map(x => `<li><div><b>${esc(x.nome)}</b>${x.admin ? ` <span class="chip azul">administrador</span>` : ""} <small>${esc(x.email || "")}</small>
       ${x.estado !== "aprovado" ? `<span class="chip ${x.estado === "pendente" ? "amarelo" : "vermelho"}">${x.estado === "pendente" ? "à espera" : "recusada"}</span>` : ""}</div>
       <span class="li-acoes">${x.id === dados.eu.id ? `<small>(você)</small>`
         : x.estado === "pendente" ? `${botao("conta", "Aprovar", "bt-ok pequeno", x.id, "", ' data-conta="aprovar"')}${botao("conta", "Recusar", "bt-texto", x.id, "", ' data-conta="recusar"')}`
         : x.estado === "aprovado" ? botao("conta", "Remover", "bt-texto", x.id, "", ' data-conta="remover"')
         : botao("conta", "Apagar pedido", "bt-texto", x.id, "", ' data-conta="remover"')}</span></li>`).join("")}</ul>
-    ${nAprov < 3 ? `<form id="formCriarConta" class="criar-conta" novalidate autocomplete="off">
+    ${nAprov < 10 ? `<form id="formCriarConta" class="criar-conta" novalidate autocomplete="off">
       <h4>Criar conta para um colaborador</h4>
       <p>Dê-lhe o e-mail e a palavra-passe provisória. No 1.º login, o painel obriga-o a escolher uma palavra-passe só dele.</p>
       <label class="campo">Nome<input name="nome" maxlength="40" required autocomplete="off"></label>
