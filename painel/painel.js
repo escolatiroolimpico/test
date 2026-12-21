@@ -27,7 +27,6 @@ const DIAS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
 const DIAS_LONGOS = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
 const DIAS_ISO = ["", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado", "Domingo"]; // 1 = segunda
 const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
-const TURNOS = [["19:00", "20:30"], ["20:30", "22:00"]]; // atalhos ao criar uma turma
 const ABERTOS = ["pendente", "a_espera", "confirmado_pessoa", "confirmado"];
 
 /* ---------- ícones ---------- */
@@ -951,7 +950,7 @@ function vistaTurmas() {
       <div class="cartao-cab"><h4>${DIAS_ISO[t.dia_semana]} · ${h(t.hora_inicio)}–${h(t.hora_fim)}</h4>${t.ativa ? "" : `<span class="estado e-expirado">Arquivada</span>`}</div>
       ${t.nome ? `<small class="quando">${esc(t.nome)}</small>` : ""}
       <div class="ocupa"><div><span>Alunos inscritos</span><span><b>${t.inscritos}</b>/${L}</span></div>${medidor(t.inscritos, L, t.inscritos >= L)}</div>
-      <p class="nota-prazo">Limite de experimentais: <b>${t.limite_exp ?? dados.config.limite}</b> por aula${t.limite_exp === null ? " (o geral)" : " (só desta turma)"}</p>
+      <p class="nota-prazo">${t.limite_exp === 0 ? "<b>Sem aulas experimentais</b> (não aparece no site para marcar)" : `Limite de experimentais: <b>${t.limite_exp ?? dados.config.limite}</b> por aula${t.limite_exp === null ? " (o geral)" : " (só desta turma)"}`}${t.comeca && t.comeca > dados.hoje ? `<br>Começa a <b>${dataCurta(t.comeca)}</b>` : ""}</p>
       ${t.notas ? `<p class="comentario">${esc(t.notas)}</p>` : ""}
       ${alunos.length ? `<details><summary>Ver os ${alunos.length} alunos</summary><ul class="nomes">${alunos.map(al => `<li><a href="#aluno/${al.id}">${esc(nomeAluno(al))}</a></li>`).join("")}</ul></details>` : ""}
       <div class="acoes">${botao("editar-turma", "Editar", "bt-sec", t.id, IC.lapis)}${t.ativa ? botao("arquivar-turma", "Arquivar", "bt-texto", t.id) : botao("ativar-turma", "Voltar a ativar", "bt-sec", t.id, IC.ok)}</div>
@@ -962,31 +961,57 @@ function vistaTurmas() {
   <div class="lista duas">${ativas.map(cartao).join("") || `<div class="vazio">Ainda não há turmas. Carregue em «Nova turma».</div>`}</div>
   ${arquivadas.length ? `<div class="grupo"><h3>Arquivadas</h3></div><div class="lista duas">${arquivadas.map(cartao).join("")}</div>` : ""}`;
 }
+/* Turnos de cada dia: segunda e quarta têm 2 turnos; terça e quinta só o 1.º (e sem experimentais) */
+const TURNOS_DIA = {
+  1: [["19:00", "20:30", "1.º Turno"], ["20:30", "22:00", "2.º Turno"]],
+  2: [["19:00", "20:30", "1.º Turno"]],
+  3: [["19:00", "20:30", "1.º Turno"], ["20:30", "22:00", "2.º Turno"]],
+  4: [["19:00", "20:30", "1.º Turno"]]
+};
+const DIAS_SEM_EXP = [2, 4];
 function formTurma(t) {
   const nova = !t;
-  const v = t || { nome: "", dia_semana: 1, hora_inicio: "19:00", hora_fim: "20:30", limite_exp: null, notas: "" };
+  const v = t || { dia_semana: 1, hora_inicio: "19:00", hora_fim: "20:30", limite_exp: null, notas: "", comeca: null };
+  const dias = Object.keys(TURNOS_DIA).map(Number);
+  if (!dias.includes(v.dia_semana)) dias.push(v.dia_semana); // turma antiga noutro dia
+  const [ha, ma] = dados.hoje.split("-").map(Number);
+  const inicioMesSeguinte = ma === 12 ? `${ha + 1}-01-01` : `${ha}-${String(ma + 1).padStart(2, "0")}-01`;
   const html = `<h3>${nova ? "Nova turma" : "Editar turma"}</h3>
   <form id="formTurma" novalidate class="grelha-form">
-    <label class="campo">Dia da semana<select name="dia">${DIAS_ISO.slice(1).map((d, i) => `<option value="${i + 1}"${i + 1 === v.dia_semana ? " selected" : ""}>${d}</option>`).join("")}</select></label>
-    <div class="campo">Horário<div class="atalhos">${TURNOS.map(([i, f]) => `<button type="button" data-turno="${i}|${f}" aria-pressed="${i === v.hora_inicio && f === v.hora_fim}">${h(i)}–${h(f)}</button>`).join("")}</div></div>
-    <div class="duas"><label class="campo">Início<input type="time" name="ini" value="${v.hora_inicio}" required step="300"></label>
-      <label class="campo">Fim<input type="time" name="fim" value="${v.hora_fim}" required step="300"></label></div>
-    <label class="campo">Nome <small>(opcional, ex.: 1.º turno, Iniciação)</small><input name="nome" value="${esc(v.nome || "")}" maxlength="60"></label>
-    <label class="campo">Limite de experimentais por aula <small>(vazio = o geral, que é ${dados.config.limite})</small><input name="limite" type="number" min="0" max="50" inputmode="numeric" value="${v.limite_exp ?? ""}"></label>
+    <label class="campo">Dia da semana<select name="dia">${dias.map(d => `<option value="${d}"${d === v.dia_semana ? " selected" : ""}>${DIAS_ISO[d]}</option>`).join("")}</select></label>
+    <div class="campo">Turno<div class="atalhos" id="turnos"></div></div>
+    <p class="campo">Nome <small>(automático)</small><b id="nomeTurma"></b></p>
+    <label class="campo" id="campoLimite">Limite de experimentais por aula <small>(vazio = o geral, que é ${dados.config.limite})</small><input name="limite" type="number" min="0" max="50" inputmode="numeric" value="${v.limite_exp ?? ""}"></label>
+    <p class="nota-prazo" id="semExp" hidden>Às terças e quintas <b>não há aulas experimentais</b>. Estas aulas não aparecem no site para marcar.</p>
+    <label class="campo">Começa em<input type="date" name="comeca" value="${v.comeca || (nova ? dados.hoje : "")}"><small>As aulas desta turma só aparecem a partir deste dia.</small></label>
     <label class="campo">Notas <small>(opcional)</small><textarea name="notas" maxlength="300">${esc(v.notas || "")}</textarea></label>
-    ${nova ? "" : `<p class="nota-prazo">Se mudar a hora, as aulas futuras mudam de hora. Se mudar o dia, as aulas futuras passam para o dia novo (as que já têm experimentais marcadas ficam no dia antigo).</p>`}
+    ${nova ? "" : `<p class="nota-prazo">Se mudar o turno, as aulas futuras mudam de hora. Se mudar o dia, as aulas futuras passam para o dia novo (as que já têm experimentais marcadas ficam no dia antigo).</p>`}
     ${botoesForm(nova ? "Criar turma" : "Guardar")}
   </form>`;
+  let turno = null, mexeuData = false;
   return formJanela(html, "formTurma", async f => {
-    if (!f.ini.value || !f.fim.value) throw new Error("Indique as horas.");
-    if (f.fim.value <= f.ini.value) throw new Error("A hora de fim tem de ser depois do início.");
-    const r = await rpc("guardar_turma", { p_id: nova ? null : t.id, p_nome: f.nome.value, p_dia: Number(f.dia.value),
-      p_inicio: f.ini.value, p_fim: f.fim.value, p_limite: f.limite.value === "" ? null : Number(f.limite.value), p_notas: f.notas.value });
+    if (!turno) throw new Error("Escolha o turno.");
+    const dia = Number(f.dia.value), semExp = DIAS_SEM_EXP.includes(dia);
+    const r = await rpc("guardar_turma", { p_id: nova ? null : t.id, p_nome: turno[2], p_dia: dia,
+      p_inicio: turno[0], p_fim: turno[1], p_limite: semExp ? 0 : (f.limite.value === "" ? null : Number(f.limite.value)),
+      p_notas: f.notas.value, p_comeca: f.comeca.value || null });
     return nova ? "Turma criada. As aulas já aparecem em «Aulas»." : `Turma guardada.${r.aulas_mantidas ? ` ${r.aulas_mantidas} aula(s) com experimentais ficaram no dia antigo.` : ""}`;
   }, f => {
-    const marcar = () => f.querySelectorAll("[data-turno]").forEach(b => b.setAttribute("aria-pressed", b.dataset.turno === `${f.ini.value}|${f.fim.value}`));
-    f.addEventListener("click", e => { const b = e.target.closest("[data-turno]"); if (b) { [f.ini.value, f.fim.value] = b.dataset.turno.split("|"); marcar(); } });
-    f.addEventListener("input", marcar);
+    const desenhar = () => {
+      const dia = Number(f.dia.value), lista = TURNOS_DIA[dia] || [[v.hora_inicio, v.hora_fim, v.nome || "1.º Turno"]];
+      if (!turno || !lista.some(x => x[0] === turno[0])) turno = lista.find(x => x[0] === v.hora_inicio) || lista[0];
+      turno = lista.find(x => x[0] === turno[0]);
+      f.querySelector("#turnos").innerHTML = lista.map((x, i) => `<button type="button" data-turno="${i}" aria-pressed="${x === turno}">${x[2]} · ${h(x[0])}–${h(x[1])}</button>`).join("");
+      f.querySelector("#nomeTurma").textContent = turno[2];
+      const semExp = DIAS_SEM_EXP.includes(dia);
+      f.querySelector("#campoLimite").hidden = semExp;
+      f.querySelector("#semExp").hidden = !semExp;
+      if (nova && !mexeuData) f.comeca.value = semExp && inicioMesSeguinte > dados.hoje ? inicioMesSeguinte : dados.hoje;
+    };
+    f.addEventListener("click", e => { const b = e.target.closest("[data-turno]"); if (b) { turno = (TURNOS_DIA[Number(f.dia.value)] || [])[Number(b.dataset.turno)] || turno; desenhar(); } });
+    f.dia.addEventListener("change", desenhar);
+    f.comeca.addEventListener("input", () => { mexeuData = true; });
+    desenhar();
   });
 }
 
