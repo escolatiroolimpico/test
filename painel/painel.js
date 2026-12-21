@@ -109,6 +109,7 @@ let vista = "resumo";        // vista atual (vem do endereço: #alunos, #aula/12
 let subId = null;            // id da aula ou do aluno aberto
 let filtroPedidos = "tratar";
 let filtroAulas = "proximas";
+let calMes = null, calDia = null; // calendário das aulas: mês "AAAA-MM" e dia escolhido "AAAA-MM-DD"
 let filtroHist = "";
 let fAlunos = { texto: "", estado: "ativo", turma: "", modalidade: "" };
 let mesSel = null;           // mês escolhido nas Mensalidades (AAAA-MM)
@@ -597,11 +598,13 @@ function vistaAulas() {
   const agora = Date.now();
   const seg = `<div class="seg" role="group" aria-label="Que aulas mostrar">
     <button data-acao="filtro-aulas" data-id="proximas" aria-pressed="${filtroAulas === "proximas"}">Próximas</button>
+    <button data-acao="filtro-aulas" data-id="calendario" aria-pressed="${filtroAulas === "calendario"}">Calendário</button>
     <button data-acao="filtro-aulas" data-id="passadas" aria-pressed="${filtroAulas === "passadas"}">Passadas</button></div>`;
   const lista = filtroAulas === "proximas" ? dados.aulas.filter(a => new Date(a.fim) > agora)
     : dados.aulas.filter(a => new Date(a.fim) <= agora).reverse();
   let html = `<div class="sec-cab"><h2>Aulas</h2>${seg}</div>
     <p class="nota-prazo">As aulas criam-se sozinhas a partir das <a href="#turmas">turmas</a> (8 semanas à frente). Para um feriado ou prova, abra a aula e carregue em «Cancelar esta aula».</p>`;
+  if (filtroAulas === "calendario") return html + vistaCalendario();
   if (!lista.length) return html + `<div class="vazio">${filtroAulas === "proximas" ? "Não há aulas. Crie primeiro uma turma." : "Ainda não há aulas passadas (últimos 60 dias)."}</div>`;
   let mesAtual = "", bloco = "";
   for (const a of lista) {
@@ -611,6 +614,40 @@ function vistaAulas() {
     bloco += linhaAula(a);
   }
   return html + `<div class="lista">${bloco}</div>`;
+}
+
+/* Calendário: um mês com as aulas (turmas) de cada dia. Toque num dia para ver as aulas e abrir uma. */
+function vistaCalendario() {
+  const hoje = dados.hoje;
+  if (!calMes) calMes = hoje.slice(0, 7);
+  const [A, M] = calMes.split("-").map(Number);
+  const porDia = {};
+  dados.aulas.forEach(a => (porDia[dataISO(a.inicio)] ||= []).push(a));
+  const iso = d => `${calMes}-${String(d).padStart(2, "0")}`;
+  const nDias = new Date(Date.UTC(A, M, 0)).getUTCDate();
+  const vazios = (new Date(Date.UTC(A, M - 1, 1)).getUTCDay() + 6) % 7; // a semana começa à segunda
+  const comAulas = Array.from({ length: nDias }, (_, i) => iso(i + 1)).filter(d => porDia[d]);
+  if (!calDia || calDia.slice(0, 7) !== calMes || !porDia[calDia]) calDia = comAulas.find(d => d >= hoje) || comAulas[0] || null;
+  const ponto = a => `<i class="${a.cancelada ? "cancelada" : a.vagas_exp <= 0 ? "cheia" : ""}"></i>`;
+  let grelha = ["seg", "ter", "qua", "qui", "sex", "sáb", "dom"].map(d => `<span class="cal-sem">${d}</span>`).join("");
+  grelha += "<span></span>".repeat(vazios);
+  for (let d = 1; d <= nDias; d++) {
+    const dia = iso(d), aulas = porDia[dia] || [];
+    grelha += `<button class="cal-dia${aulas.length ? " tem" : ""}${dia === hoje ? " hoje" : ""}${dia < hoje ? " passou" : ""}" data-acao="cal-dia" data-id="${dia}"
+      aria-pressed="${dia === calDia}" aria-label="${d} de ${MESES[M - 1]}: ${aulas.length ? `${aulas.length} aula(s)` : "sem aulas"}"${aulas.length ? "" : " disabled"}>
+      <b>${d}</b><span class="cal-pontos">${aulas.map(ponto).join("")}</span></button>`;
+  }
+  const doDia = calDia ? porDia[calDia] : [];
+  return `<div class="mes-nav">
+    <button class="bt-icone" data-acao="cal-mes" data-id="-1" aria-label="Mês anterior">${IC.voltar}</button>
+    <b>${MESES[M - 1]} ${A}</b>
+    <button class="bt-icone" data-acao="cal-mes" data-id="1" aria-label="Mês seguinte">${IC.seta}</button>
+  </div>
+  <div class="cal">${grelha}</div>
+  <p class="cal-legenda"><span><i></i>com vagas para experimentais</span><span><i class="cheia"></i>sem vagas</span><span><i class="cancelada"></i>cancelada</span></p>
+  ${calDia ? `<div class="grupo"><h3>${diaLongo(calDia + "T12:00:00Z")}</h3><p>Toque numa aula para juntar um aluno, mudar alguém de dia ou ver quem vem.</p></div>
+  <div class="lista">${doDia.map(linhaAula).join("")}</div>`
+  : `<div class="vazio">Não há aulas neste mês. As aulas aparecem até 8 semanas à frente, a partir das <a href="#turmas">turmas</a>.</div>`}`;
 }
 
 function botoesPresenca(aulaId, { aluno, pedido, presente }) {
@@ -1147,6 +1184,13 @@ async function acao(nome, id, bt) {
     case "converter": return formAluno(null, p);
     case "filtro-pedidos": filtroPedidos = bt.dataset.id; return render();
     case "filtro-aulas": filtroAulas = bt.dataset.id; return render();
+    case "cal-mes": {
+      let [a, m] = calMes.split("-").map(Number);
+      m += Number(bt.dataset.id);
+      if (m < 1) { m = 12; a--; } else if (m > 12) { m = 1; a++; }
+      calMes = `${a}-${String(m).padStart(2, "0")}`; calDia = null; return render();
+    }
+    case "cal-dia": calDia = bt.dataset.id; return render();
 
     /* aulas */
     case "aula-cancelar": {

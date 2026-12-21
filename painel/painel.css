@@ -369,3 +369,21 @@ details summary { cursor: pointer; font-weight: 600; font-size: .88rem; color: v
 html, body { max-width: 100%; overflow-x: clip; }
 .lista > *, .cartao > *, .bloco > *, .grelha-form > *, .campo, .duas > *, .cartao-cab > * { min-width: 0; }
 .cartao h4, .bloco p, .aula-linha { overflow-wrap: anywhere; }
+
+/* Aulas → Calendário */
+.sec-cab { flex-wrap: wrap; }
+.cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; background: #fff; border-radius: var(--raio); padding: 10px 8px; box-shadow: 0 1px 2px rgba(23, 32, 51, .06); }
+.cal-sem { text-align: center; font-size: .7rem; font-weight: 700; color: var(--cinza); text-transform: uppercase; padding: 2px 0 6px; }
+.cal-dia { aspect-ratio: 1; min-width: 0; border: 0; border-radius: 10px; background: none; display: grid; align-content: center; justify-items: center; gap: 4px; padding: 0; font: inherit; font-weight: 600; font-size: .95rem; color: var(--tinta); cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cal-dia:disabled { color: #c3c9d4; cursor: default; }
+.cal-dia.tem { background: var(--fundo); }
+.cal-dia.passou.tem { opacity: .6; }
+.cal-dia.hoje { box-shadow: inset 0 0 0 2px var(--azul); }
+.cal-dia[aria-pressed=true] { background: var(--azul); color: #fff; opacity: 1; }
+.cal-pontos { display: flex; gap: 3px; height: 6px; }
+.cal-pontos i, .cal-legenda i { width: 6px; height: 6px; border-radius: 50%; background: var(--verde); display: inline-block; }
+.cal-pontos i.cheia, .cal-legenda i.cheia { background: var(--vermelho); }
+.cal-pontos i.cancelada, .cal-legenda i.cancelada { background: #aab2c0; }
+.cal-dia[aria-pressed=true] .cal-pontos i { box-shadow: 0 0 0 1.5px #fff; }
+.cal-legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 8px 2px 0; font-size: .8rem; color: var(--cinza); }
+.cal-legenda span { display: inline-flex; align-items: center; gap: 6px; }
