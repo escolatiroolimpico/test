@@ -108,6 +108,7 @@ let vista = "resumo";        // vista atual (vem do endereço: #alunos, #aula/12
 let subId = null;            // id da aula ou do aluno aberto
 let filtroPedidos = "tratar";
 let filtroAulas = "proximas";
+const INICIO_SISTEMA = "2026-12"; // mês em que o painel começou a ser usado
 let calMes = null, calDia = null; // calendário das aulas: mês "AAAA-MM" e dia escolhido "AAAA-MM-DD"
 let filtroHist = "";
 let fAlunos = { texto: "", estado: "ativo", turma: "", modalidade: "" };
@@ -480,7 +481,7 @@ function vistaResumo() {
   const L = dados.config.linhas;
   const turmas = dados.turmas.filter(t => t.ativa);
   const proximas = dados.aulas.filter(a => !aulaPassou(a)).slice(0, 4);
-  const meses = dados.resumo_meses.slice(-6).reverse();
+  const meses = dados.resumo_meses.filter(m => m.mes >= INICIO_SISTEMA).reverse(); // só a partir de quando o sistema começou
   const tot = meses.reduce((s, m) => ({ e: s.e + m.experimentais, c: s.c + m.convertidos }), { e: 0, c: 0 });
   return `<div class="sec-cab"><h2>Resumo</h2><span class="quando">${diaLongo(dados.agora)}</span></div>
   ${dados.config.online ? "" : `<button class="faixa-aviso" data-acao="ir" data-id="definicoes">${IC.cadeado}<span><b>As marcações online estão desligadas.</b> O site não mostra o calendário. Toque para mudar.</span></button>`}
@@ -502,7 +503,7 @@ function vistaResumo() {
   <div class="tabela-caixa"><table class="tabela">
     <thead><tr><th>Mês</th><th>Pedidos</th><th>Experimentais feitas</th><th>Tornaram-se alunos</th></tr></thead>
     <tbody>${meses.map(m => `<tr><td>${textoMes(m.mes)}</td><td>${m.pedidos}</td><td>${m.experimentais}</td><td>${m.convertidos}</td></tr>`).join("")}</tbody>
-    <tfoot><tr><td>Últimos 6 meses</td><td></td><td>${tot.e}</td><td>${tot.c}${tot.e ? ` <small>(${Math.round(tot.c / tot.e * 100)}%)</small>` : ""}</td></tr></tfoot>
+    <tfoot><tr><td>Total desde ${textoMes(INICIO_SISTEMA)}</td><td></td><td>${tot.e}</td><td>${tot.c}${tot.e ? ` <small>(${Math.round(tot.c / tot.e * 100)}%)</small>` : ""}</td></tr></tfoot>
   </table></div>
 
   ${atraso.length ? `<div class="grupo"><h3>Mensalidades em atraso</h3><span class="n">${atraso.length}</span></div>

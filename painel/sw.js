@@ -1,8 +1,8 @@
 /* Service worker do painel: permite instalar o painel como app no telemóvel.
    Guarda só os ficheiros do próprio painel (aspeto e código), para abrir depressa.
    Os dados (pedidos, aulas) vêm SEMPRE da internet e nunca ficam guardados aqui. */
-const VERSAO = "efto-painel-v8";
-const FICHEIROS = ["./", "painel.css?v=5", "painel.js?v=7", "../js/marcacoes-config.js?v=1", "../fontes/fontes.css",
+const VERSAO = "efto-painel-v9";
+const FICHEIROS = ["./", "painel.css?v=5", "painel.js?v=8", "../js/marcacoes-config.js?v=1", "../fontes/fontes.css",
                    "../imagens/logos/logo-branco.webp", "../imagens/icones/icone-192.png"];
 
 self.addEventListener("install", e => {
