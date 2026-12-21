@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<!-- PAINEL DA EFTO: base de dados da escola (alunos, turmas, aulas, experimentais).
+     Só funciona com contas aprovadas pelo administrador (máx. 3). Os dados vêm do Supabase.
+     Pode ser adicionado ao ecrã inicial do telemóvel como uma app. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://*.supabase.co; manifest-src 'self'; worker-src 'self'; form-action 'self'; base-uri 'self'; object-src 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1B3A6B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="EFTO Painel">
+<title>Painel · EFTO</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="../imagens/icones/icone-192.png">
+<link rel="apple-touch-icon" href="../imagens/icones/apple-touch-icon.png">
+<link rel="stylesheet" href="../fontes/fontes.css">
+<link rel="stylesheet" href="painel.css?v=2">
+</head>
+<body>
+
+<!-- ENTRAR -->
+<main class="entrar" id="ecraEntrar" hidden>
+  <form class="entrar-caixa" id="formEntrar" novalidate>
+    <img src="../imagens/logos/logo-branco.webp" alt="EFTO" class="entrar-logo" width="150" height="150">
+    <h1>Painel da escola</h1>
+    <p class="entrar-sub">Alunos, turmas, aulas e marcações</p>
+    <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+    <label>Palavra-passe<input name="senha" type="password" autocomplete="current-password" required></label>
+    <button class="bt bt-pri bt-grande" type="submit">Entrar</button>
+    <p class="entrar-erro" id="erroEntrar" role="alert"></p>
+    <button class="entrar-link" type="button" data-ecra="registo">Ainda não tem conta? Pedir acesso</button>
+    <p class="entrar-teste" id="avisoTeste" hidden>Modo de teste: felipe@teste.pt (administrador), lilia@teste.pt ou rodrigo@teste.pt · senha <b>teste123</b></p>
+  </form>
+  <form class="entrar-caixa" id="formRegisto" novalidate hidden>
+    <img src="../imagens/logos/logo-branco.webp" alt="EFTO" class="entrar-logo" width="150" height="150">
+    <h1>Pedir acesso</h1>
+    <p class="entrar-sub">Crie a sua conta. Só entra no painel depois de o administrador aprovar.</p>
+    <label>O seu nome<input name="nome" autocomplete="given-name" maxlength="40" required></label>
+    <label>E-mail<input name="email" type="email" autocomplete="username" required></label>
+    <label>Palavra-passe <small>(mínimo 8 letras ou números)</small><input name="senha" type="password" autocomplete="new-password" minlength="8" required></label>
+    <button class="bt bt-pri bt-grande" type="submit">Criar conta e pedir acesso</button>
+    <p class="entrar-erro" id="erroRegisto" role="alert"></p>
+    <button class="entrar-link" type="button" data-ecra="entrar">Já tenho conta: entrar</button>
+  </form>
+  <div class="entrar-caixa" id="caixaEspera" hidden>
+    <img src="../imagens/logos/logo-branco.webp" alt="EFTO" class="entrar-logo" width="150" height="150">
+    <h1 id="esperaTitulo">À espera de aprovação</h1>
+    <p class="entrar-sub" id="esperaTexto"></p>
+    <form id="formPedirAcesso" hidden novalidate>
+      <label>O seu nome<input name="nome" maxlength="40" required></label>
+      <button class="bt bt-pri bt-grande" type="submit">Pedir acesso</button>
+    </form>
+    <button class="bt bt-pri bt-grande" type="button" id="btVerificar">Verificar outra vez</button>
+    <p class="entrar-erro" id="erroEspera" role="alert"></p>
+    <button class="entrar-link" type="button" id="btSairEspera">Sair</button>
+  </div>
+</main>
+
+<!-- APP -->
+<div class="app" id="app" hidden>
+  <header class="topo">
+    <img src="../imagens/logos/logo-branco.webp" alt="" class="topo-logo" width="36" height="36">
+    <div class="topo-txt"><b id="topoTitulo">Resumo</b><small id="topoEu"></small></div>
+    <button class="topo-bt" id="btAtualizar" aria-label="Atualizar"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button>
+  </header>
+
+  <nav class="abas" aria-label="Secções">
+    <button data-vista="resumo"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Resumo</span></button>
+    <button data-vista="pedidos"><svg viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M9 13h6"/></svg><span>Pedidos</span><i class="contador" id="contaPedidos" hidden></i></button>
+    <button data-vista="aulas"><svg viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg><span>Aulas</span></button>
+    <button data-vista="alunos"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6 6 0 0 1 3.5 6"/></svg><span>Alunos</span></button>
+    <button data-vista="turmas" class="so-largo"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg><span>Turmas</span></button>
+    <button data-vista="mensalidades" class="so-largo"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/></svg><span>Mensalidades</span><i class="contador" id="contaAtraso" hidden></i></button>
+    <button data-vista="historico" class="so-largo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg><span>Histórico</span></button>
+    <button data-vista="definicoes" class="so-largo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg><span>Definições</span><i class="contador" id="contaContas" hidden></i></button>
+    <button data-vista="mais" class="so-estreito"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span>Mais</span><i class="contador" id="contaMais" hidden></i></button>
+  </nav>
+
+  <main class="conteudo" id="conteudo" tabindex="-1"></main>
+</div>
+
+<!-- janela para confirmações, avisos e formulários -->
+<dialog class="janela" id="janela"><div id="janelaConteudo"></div></dialog>
+<div class="aviso-rapido" id="avisoRapido" role="status" aria-live="polite"></div>
+
+<script src="../js/marcacoes-config.js?v=1"></script>
+<script src="painel.js?v=3"></script>
+</body>
+</html>
