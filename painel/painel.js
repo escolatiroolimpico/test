@@ -171,6 +171,7 @@ async function pedir(caminho, corpo, repetir = true) {
   if (!r.ok) {
     const msg = d?.mensagem || d?.message || "Ocorreu um erro. Tente outra vez.";
     if (r.status === 403 && /Sem acesso/.test(msg)) { sair(msg); }
+    if (r.status === 403 && /mudar a palavra-passe/.test(msg)) { mostrarEcra("senha"); }
     throw new Error(msg);
   }
   return d;
@@ -184,7 +185,9 @@ function mostrarEcra(qual, msg) {
   $("#ecraEntrar").hidden = false;
   $("#formEntrar").hidden = qual !== "entrar";
   $("#formRegisto").hidden = qual !== "registo";
+  $("#formSenha").hidden = qual !== "senha";
   $("#caixaEspera").hidden = qual !== "espera";
+  if (qual === "senha") { $("#erroSenha").textContent = msg || ""; $("#formSenha").senha.focus(); }
   if (qual === "entrar") $("#erroEntrar").textContent = msg || "";
   if (qual === "registo") $("#erroRegisto").textContent = msg || "";
   $("#avisoTeste").hidden = !CFG.teste;
@@ -270,9 +273,43 @@ function mostrarEspera(m) {
 }
 async function depoisDeEntrar() {
   const m = await rpc("meu_acesso");
+  if (m.estado === "aprovado" && m.trocar_senha) return mostrarEcra("senha");
   if (m.estado === "aprovado") return abrirApp();
   mostrarEspera(m);
 }
+
+/* 1.º login de uma conta criada pelo administrador: tem de escolher a sua palavra-passe */
+$("#formSenha").addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, bt = f.querySelector("button[type=submit]"), erro = $("#erroSenha");
+  const senha = f.senha.value, senha2 = f.senha2.value;
+  if (senha.length < 8) { erro.textContent = "A palavra-passe tem de ter pelo menos 8 letras ou números."; return; }
+  if (senha !== senha2) { erro.textContent = "As duas palavras-passe não são iguais."; return; }
+  bt.classList.add("a-carregar");
+  try {
+    if (sessao && sessao.expires_at - 60 < Date.now() / 1000) await renovar();
+    const r = await fetch(`${CFG.url}/auth/v1/user`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json", apikey: CFG.chave, Authorization: "Bearer " + sessao.access_token },
+      body: JSON.stringify({ password: senha }),
+    });
+    if (!r.ok) {
+      const d = await r.json().catch(() => ({}));
+      const m = `${d.error_code || ""} ${d.msg || d.message || ""}`;
+      throw new Error(/same_password|different/i.test(m) ? "A palavra-passe nova tem de ser diferente da provisória."
+        : /weak|short|least/i.test(m) ? "Palavra-passe fraca. Use pelo menos 8 letras e números."
+        : r.status === 401 ? "A sessão terminou. Saia e entre outra vez." : "Não foi possível mudar a palavra-passe. Tente outra vez.");
+    }
+    await rpc("senha_trocada");
+    f.reset();
+    await depoisDeEntrar();
+  } catch (err) {
+    erro.textContent = err.message === "Failed to fetch" ? "Sem ligação à internet." : err.message;
+  } finally {
+    bt.classList.remove("a-carregar");
+  }
+});
+$("#btSairSenha").addEventListener("click", () => sair());
 $("#formPedirAcesso").addEventListener("submit", async e => {
   e.preventDefault();
   try {
@@ -1033,7 +1070,15 @@ function vistaDefinicoes() {
       <span class="li-acoes">${x.id === dados.eu.id ? `<small>(você)</small>`
         : x.estado === "pendente" ? `${botao("conta", "Aprovar", "bt-ok pequeno", x.id, "", ' data-conta="aprovar"')}${botao("conta", "Recusar", "bt-texto", x.id, "", ' data-conta="recusar"')}`
         : x.estado === "aprovado" ? botao("conta", "Remover", "bt-texto", x.id, "", ' data-conta="remover"')
-        : botao("conta", "Apagar pedido", "bt-texto", x.id, "", ' data-conta="remover"')}</span></li>`).join("")}</ul>`
+        : botao("conta", "Apagar pedido", "bt-texto", x.id, "", ' data-conta="remover"')}</span></li>`).join("")}</ul>
+    ${nAprov < 3 ? `<form id="formCriarConta" class="criar-conta" novalidate autocomplete="off">
+      <h4>Criar conta para um colaborador</h4>
+      <p>Dê-lhe o e-mail e a palavra-passe provisória. No 1.º login, o painel obriga-o a escolher uma palavra-passe só dele.</p>
+      <label class="campo">Nome<input name="nome" maxlength="40" required autocomplete="off"></label>
+      <label class="campo">E-mail<input name="email" type="email" required autocomplete="off"></label>
+      <label class="campo">Palavra-passe provisória <small>(mínimo 8 letras ou números)</small><input name="senha" type="text" minlength="8" required autocomplete="off" spellcheck="false"></label>
+      <div class="acoes"><button class="bt bt-pri" type="submit">Criar conta</button></div>
+    </form>` : `<p><small>Para criar outra conta, remova primeiro uma das contas aprovadas.</small></p>`}`
     : `<p>${dados.equipa.map(e => esc(e.nome) + (e.admin ? " (administrador)" : "")).join(", ")}. Só o administrador aprova contas novas.</p>`}
   </section>
   <section class="bloco"><h3>Entrou como ${esc(dados.eu.nome)}</h3>
@@ -1225,6 +1270,7 @@ $("#conteudo").addEventListener("change", async e => {
 });
 $("#conteudo").addEventListener("submit", async e => {
   const f = e.target;
+  if (f.id === "formCriarConta") { e.preventDefault(); return criarConta(f); }
   if (f.id !== "formEmail" && f.id !== "formDefinicoes") return;
   e.preventDefault();
   const bt = f.querySelector("button[type=submit]");
@@ -1241,6 +1287,32 @@ $("#conteudo").addEventListener("submit", async e => {
   } catch (err) { aviso(err.message, true); }
   finally { bt.classList.remove("a-carregar"); }
 });
+
+/* O administrador cria a conta de um colaborador (a sessão do administrador NÃO muda) */
+async function criarConta(f) {
+  const nome = f.nome.value.trim(), email = f.email.value.trim().toLowerCase(), senha = f.senha.value;
+  if (nome.length < 2) return aviso("Escreva o nome da pessoa.", true);
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return aviso("Escreva um e-mail válido.", true);
+  if (senha.length < 8) return aviso("A palavra-passe provisória tem de ter pelo menos 8 letras ou números.", true);
+  const bt = f.querySelector("button[type=submit]");
+  bt.classList.add("a-carregar");
+  try {
+    const r = await pedirAuth("signup", { email, password: senha, data: { nome } });   // não guarda a sessão da pessoa nova
+    if (!r.ok) {
+      const m = `${r.d?.error_code || ""} ${r.d?.msg || r.d?.message || r.d?.error_description || ""}`;
+      throw new Error(/registered|exists/i.test(m) ? "Já existe uma conta com este e-mail. Peça à pessoa para carregar em «Pedir acesso» e aprove-a na lista."
+        : /password|weak/i.test(m) ? "Palavra-passe fraca. Use pelo menos 8 letras e números."
+        : /email|confirm|smtp|send/i.test(m) ? "O Supabase não deixou criar a conta: desligue «Confirm email» em Authentication → Sign In / Providers e tente outra vez."
+        : "Não foi possível criar a conta. Tente outra vez.");
+    }
+    await rpc("criar_colaborador", { p_email: email, p_nome: nome });
+    f.reset();
+    await avisar("Conta criada", `<b>${esc(nome)}</b> já tem acesso. Envie-lhe:<br><br>
+      Link: <b>https://escolatiroolimpico.pt/painel/</b><br>E-mail: <b>${esc(email)}</b><br>Palavra-passe provisória: a que escreveu.<br><br>
+      No 1.º login, o painel pede-lhe para escolher uma palavra-passe nova.`);
+  } catch (err) { aviso(err.message, true); }
+  finally { bt.classList.remove("a-carregar"); await carregar(true); }
+}
 
 document.querySelector(".abas").addEventListener("click", e => {
   const b = e.target.closest("[data-vista]");

@@ -360,3 +360,7 @@ details summary { cursor: pointer; font-weight: 600; font-size: .88rem; color: v
 .campo-menor legend small { font-weight: 400; color: var(--cinza); }
 @media (max-width: 599px) { .grelha-form .duas { grid-template-columns: 1fr; } }
 .passo-num input { min-height: 46px; border-radius: 10px; border: 1.5px solid var(--linha); font-size: 1rem; }
+
+/* criar conta para um colaborador (Definições, só o administrador) */
+.criar-conta { display: grid; gap: 10px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--linha); }
+.criar-conta h4 { margin: 0; font-size: .95rem; }
